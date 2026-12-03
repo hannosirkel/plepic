@@ -1684,11 +1684,11 @@ alternative was moving both images onto the Node current line to change a
 package manager's vendored library.
 
 **The backend image has no esbuild.** It arrives as a *production* transitive
-dependency, so `--omit=dev` leaves it: `@medusajs/medusa` →
-`@medusajs/admin-bundler` → `vite ^5.4.21` → `esbuild ^0.21.3`, whose platform
-package ships a Go binary, and the Go standard library compiled into that
-binary is what the scanner reports. Nothing in the runtime path calls it.
-`@medusajs/admin-bundler` exports four entry points; `build`, `develop` and
+dependency, so `--omit=dev` leaves it: `@medusajs/framework` →
+`@medusajs/types` → `vite` 8 → `esbuild` 0.28 (directly, and again through
+`tsx`), whose platform package ships a Go binary, and the Go standard library
+compiled into that binary is what the scanner reports. Nothing in the runtime
+path calls it. `@medusajs/admin-bundler` exports four entry points; `build`, `develop` and
 `plugin` `await import("vite")` and are all build-time commands that run in the
 build stage, while `serve` — the only one `medusa start` reaches, through the
 framework's admin loader — is `compression`, `express`, `fs` and `path` serving
@@ -1696,11 +1696,12 @@ the pre-built bundle out of `public/admin`. Because those vite imports are
 dynamic and inside those three functions, loading `@medusajs/admin-bundler`
 loads neither vite nor esbuild.
 
-Deleting it beats overriding its version. vite 5.4.21 accepts `esbuild@^0.21.3`
-and the newest release in that range is the one already installed, so an
-override that fixed anything would have to be forced past vite's range, and
-that would change the compiler `medusa build` runs with in order to fix a binary
-that never executes. The removal takes the whole package because the same binary
+Deleting it beats overriding its version. When the scanner last reported it,
+under vite 5, the newest esbuild that vite accepted was the one already
+installed, so an override that fixed anything would have had to be forced past
+vite's range and change the compiler `medusa build` runs with, to fix a binary
+that never executes. A binary that never executes is not worth shipping to be
+scanned again with each Go release. The removal takes the whole package because the same binary
 is present twice — esbuild's `install.js` copies the platform binary over its
 own `bin/esbuild` shim — and Trivy reports one finding for the two identical
 files, so removing one copy moves the finding rather than clearing it.

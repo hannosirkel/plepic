@@ -116,16 +116,16 @@ RUN npm ci --omit=dev --workspace backend --include-workspace-root \
 # It is here at all as a *production* transitive dependency, so `--omit=dev`
 # does not remove it:
 #
-#     @medusajs/medusa -> @medusajs/admin-bundler -> vite ^5.4.21
-#       -> esbuild ^0.21.3 -> @esbuild/linux-x64 (bin/esbuild, a Go binary)
+#     @medusajs/framework -> @medusajs/types -> vite 8
+#       -> esbuild 0.28 (directly, and through tsx)
+#       -> @esbuild/linux-x64 (bin/esbuild, a Go binary)
 #
 # The whole package goes, not just the `@esbuild/*` platform package, because
 # there are **two** copies of that one binary: esbuild's `install.js` copies
 # the platform binary over its own `bin/esbuild` shim on install, so the tree
 # carries it at both `@esbuild/linux-x64/bin/esbuild` and
-# `@medusajs/admin-bundler/node_modules/esbuild/bin/esbuild`. Trivy reports
-# one finding for the two identical files, so removing only the first moves
-# the finding rather than clearing it.
+# `esbuild/bin/esbuild`. Trivy reports one finding for the two identical
+# files, so removing only the first moves the finding rather than clearing it.
 #
 # `@medusajs/admin-bundler` exports four entry points. Three of them —
 # `build`, `develop` and `plugin` — `await import("vite")`, and all three are
@@ -137,12 +137,12 @@ RUN npm ci --omit=dev --workspace backend --include-workspace-root \
 # those three functions, loading `@medusajs/admin-bundler` does not load vite,
 # and nothing loads esbuild.
 #
-# Deleting it rather than overriding the version is deliberate. vite 5.4.21
-# accepts `esbuild@^0.21.3`, and the newest release in that range, 0.21.5, is
-# the one already here — built against Go 1.20.12, which is what the scanner
-# reports. Only much later esbuild minors carry a patched Go, and forcing one
-# past vite's range would change the compiler that `medusa build` runs with in
-# the stage above, to fix a binary that never executes in the stage below.
+# Deleting it rather than overriding the version is deliberate. When the
+# scanner first reported it, under vite 5.4.21, the newest esbuild that vite
+# accepted (0.21.5, built against Go 1.20.12) was the one already here, and
+# forcing a later one past vite's range would have changed the compiler that
+# `medusa build` runs with in the stage above, to fix a binary that never
+# executes in the stage below. It still never executes, so it still goes.
 #
 # The two halves below are a removal and an assertion, and they are separate on
 # purpose, because a removal by name can only ever delete what it was told to
