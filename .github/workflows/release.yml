@@ -96,6 +96,16 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Set up Node.js
+        # The Node.js major the two images are built on. Renovate moves this,
+        # the images' base and @types/node together (renovate.json).
+        # actions/setup-node v7.2.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "26"
+          # No dependency cache in the workflow that publishes to live.
+          package-manager-cache: false
+
       - name: Install locked dependencies
         run: npm ci
 

@@ -1672,16 +1672,13 @@ entrypoint: all four `deploys` workloads run it as
 be removed and is upgraded instead. corepack and yarn are not the entrypoint
 and nothing invokes them, so they go from this image too. The two images keep
 different sets only where their commands differ; everything neither one runs is
-gone from both. npm is pinned to exactly 11.19.0, the newest npm
-11. 11.18.0 is where the vendored `tar` was first fixed to 7.5.19 and would
-clear the finding too; the newest of the major is taken because it also carries
-everything fixed between the two, and because the major stays what the base
-image ships, so `npm run` behaves as it did. The pin is exact rather than a
-range because a floating package manager would make two builds of one source
-revision differ. No Node release on the 24 LTS line ships a fixed npm — 24.19.0,
-the newest, is still on 11.17.0, whose vendored `tar` is 7.5.16 — so the
-alternative was moving both images onto the Node current line to change a
-package manager's vendored library.
+gone from both. npm is pinned to exactly 11.21.3, the newest npm 11 and the
+version the Node 26.14 base image ships, whose vendored `tar` is 7.5.22. On
+the Node 24 base images the pin was what cleared the finding, because no Node
+24 release shipped a fixed npm; on Node 26 it is a no-op install that keeps the
+npm under `npm run` named in the Dockerfile instead of inherited from whatever
+the base image carries. The pin is exact rather than a range because a floating
+package manager would make two builds of one source revision differ.
 
 **The backend image has no esbuild.** It arrives as a *production* transitive
 dependency, so `--omit=dev` leaves it: `@medusajs/framework` →

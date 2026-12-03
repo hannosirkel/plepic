@@ -8,6 +8,12 @@
       "enabled": false
     },
     {
+      "description": "CI runs the Node.js major the images are built on. A major Node.js update moves both images' base, the setup-node version in the workflows and @types/node in one pull request.",
+      "matchPackageNames": ["node", "actions/node-versions", "@types/node"],
+      "matchUpdateTypes": ["major"],
+      "groupName": "Node.js"
+    },
+    {
       "description": "Medusa's packages move together and an upgrade changes the commerce backend: its own pull request, so it can be tested and deployed to the test environment by itself.",
       "matchPackageNames": ["@medusajs/**"],
       "groupName": "Medusa"
