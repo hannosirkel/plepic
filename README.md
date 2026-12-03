@@ -1704,6 +1704,12 @@ is present twice — esbuild's `install.js` copies the platform binary over its
 own `bin/esbuild` shim — and Trivy reports one finding for the two identical
 files, so removing one copy moves the finding rather than clearing it.
 
+**The backend image has no TypeScript compiler either.** TypeScript 7's
+compiler is a Go binary, and it reaches the runtime tree as an optional peer of
+`i18next`, `react-i18next` and `cva` that the root's devDependencies satisfy.
+The image runs the JavaScript `medusa build` emitted, so the same stage deletes
+`typescript` and `@typescript/*` from the runtime tree.
+
 **Each removal comes with an assertion, and the assertion is the part that is
 worth anything.** A removal by name can only delete what it was told to look
 for, so neither Dockerfile is trusted to have been right about the name. Each

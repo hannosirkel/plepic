@@ -144,6 +144,15 @@ RUN npm ci --omit=dev --workspace backend --include-workspace-root \
 # `medusa build` runs with in the stage above, to fix a binary that never
 # executes in the stage below. It still never executes, so it still goes.
 #
+# The TypeScript compiler goes the same way. Since TypeScript 7 it is a Go
+# binary (`@typescript/typescript-linux-x64`), and it reaches the runtime tree
+# without being a production dependency of anything: `i18next`,
+# `react-i18next` and `cva` declare it an optional peer, and npm keeps an
+# optional peer that the root's devDependencies satisfy. Nothing at run time
+# compiles TypeScript — the image runs the `.js` that `medusa build` emitted,
+# and Medusa's CLI only looks for a compiler to hand ts-node, which is not
+# installed here either.
+#
 # The two halves below are a removal and an assertion, and they are separate on
 # purpose, because a removal by name can only ever delete what it was told to
 # look for.
@@ -179,6 +188,8 @@ RUN npm ci --omit=dev --workspace backend --include-workspace-root \
 # time; a dependency tree that *drops* it passes. `scripts/images.test.ts`
 # holds this file to carrying both halves.
 RUN find . -depth \( -name esbuild -o -name '@esbuild' \) -exec rm -rf {} + \
+  && find . -depth \( -path '*/node_modules/typescript' \
+       -o -path '*/node_modules/@typescript' \) -exec rm -rf {} + \
   && test -z "$(find . -type f \( -perm -u+x -o -size +1M \) \
        -exec grep -la 'Go buildinf:' {} + 2>/dev/null)"
 
