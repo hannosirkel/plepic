@@ -71,17 +71,13 @@ it. See [`README.md`](./README.md).
 
 ## Toolchain
 
-The root `typescript` devDependency is pinned to `^5.9.3`, not the newer `^7.x`
-line Servitium uses. `typescript-eslint` declares
-`peerDependencies.typescript: ">=4.8.4 <6.1.0"`, and no published
-`typescript-eslint` release accepts TypeScript 7 yet. Servitium gets away with
-`^7.0.2` only because it has no ESLint config at all. Bumping this repository's
-root `typescript` to match Servitium's version will break `npm run lint` with a
-peer-dependency error until `typescript-eslint` catches up — check its
-supported range before bumping. This pin is scoped to the root tooling only;
-the storefront workspace chooses its own TypeScript version when it lands (see
-`README.md` for why its type-check is not yet covered by the root
-`tsconfig.json`).
+TypeScript 7 everywhere. Its `typescript` package has no compiler API, so:
+lint is Biome (`biome lint .`, `biome.json`; `typescript-eslint` cannot run on
+TypeScript 7), and ts-node and the source-parsing test helper load
+`@typescript/typescript6`. A `ts-node/register` outside Medusa's CLI needs
+`TS_NODE_COMPILER=@typescript/typescript6`. Suppress a Biome finding with
+`// biome-ignore lint/<group>/<rule>: <reason>`. The habit-hooks `eslint`
+sensor is disabled by the architecture catalogue for the same reason.
 
 ## Architecture
 

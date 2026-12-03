@@ -6,7 +6,7 @@ import type { RulebookText, Run, Block } from "./text/schema.js";
 import { parseMarkup } from "./text/schema.js";
 import type { Underlay } from "./underlay.js";
 
-const escape = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const escapeXml = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /**
  * The frame anchored in a line stays where English has it, on its drawn
@@ -15,7 +15,7 @@ const escape = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&l
  */
 function renderRun(run: Run, room: (id: string) => string): string {
   if ("anchor" in run) return `<span class="anchor" data-frame="${run.anchor}" ${room(run.anchor)}></span>`;
-  let html = escape(run.text);
+  let html = escapeXml(run.text);
   if (run.bold) html = `<strong>${html}</strong>`;
   if (run.italic) html = `<em>${html}</em>`;
   return html;
@@ -78,7 +78,7 @@ export async function renderRulebookHtml(input: {
     const page = sheet.width === sheet.height ? "cover" : "spread";
     return `<section class="sheet ${page}" aria-label="Sheet ${sheet.sheet}" style="width:${sheet.width}pt;height:${sheet.height}pt;background-image:url(data:${mime};base64,${bytes.toString("base64")})">${frames}</section>`;
   }));
-  return `<!doctype html><html lang="${escape(input.languageTag)}"><head><meta charset="utf-8"><title>${escape(input.title)}</title><style>
+  return `<!doctype html><html lang="${escapeXml(input.languageTag)}"><head><meta charset="utf-8"><title>${escapeXml(input.title)}</title><style>
 ${faces.join("\n")}
 @page cover{size:283.46pt 283.46pt;margin:0}
 @page spread{size:566.93pt 283.46pt;margin:0}

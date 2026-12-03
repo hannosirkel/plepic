@@ -47,7 +47,7 @@ function emit(name: "view_item" | "add_to_cart" | "begin_checkout" | "purchase" 
     if (!Array.isArray(window.dataLayer)) window.dataLayer = [];
     const dataLayer = window.dataLayer;
     function gtag(..._arguments: unknown[]): void {
-      // eslint-disable-next-line prefer-rest-params -- Google documents gtag commands as the function's Arguments object.
+      // biome-ignore lint/complexity/noArguments: Google documents gtag commands as the function's Arguments object.
       dataLayer.push(arguments);
     }
     gtag("event", name, parameters);

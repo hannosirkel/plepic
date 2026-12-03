@@ -796,8 +796,9 @@ bash scripts/validate
 
 Dependency installation is intentionally separate from validation so repeated
 validation runs do not reinstall packages. `scripts/validate` runs lint
-(`eslint`, over the whole repository), a type-check (`tsc --noEmit`), and the
-unit test suite (`vitest run`).
+(`biome lint`, over the whole repository, configured in `biome.json`), a
+type-check (`tsc --noEmit`, TypeScript 7), and the unit test suite
+(`vitest run`).
 
 `vitest.config.ts` at the repository root is a **projects** list, not a single
 `include` array, and it is the one statement of what `npm run test:unit` runs:

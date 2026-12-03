@@ -376,6 +376,9 @@ describe("the preflight as the image runs it", () => {
           cwd: backend,
           env: {
             ...process.env,
+            // ts-node needs a compiler API, which TypeScript 7 does not have;
+            // the `redis:preflight` script names the same one.
+            TS_NODE_COMPILER: "@typescript/typescript6",
             REDIS_HOST: "127.0.0.1",
             REDIS_PORT: String(port),
             REDIS_PASSWORD: FIXTURE_PASSWORD,

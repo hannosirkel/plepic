@@ -155,14 +155,16 @@ async function crawl() {
     const path = queue.shift();
     let response = await get(path);
     // Follow same-origin redirects (retired routes), recording the alias so
-    // links to the old path can be pointed at the final one.
-    for (let hop = 0; response.status >= 300 && response.status < 400 && response.location !== null && hop < 5; hop += 1) {
+    // links to the old path can be pointed at the final one. The target is
+    // queued rather than fetched here, so a chain of redirects is followed one
+    // crawl step at a time.
+    if (response.status >= 300 && response.status < 400 && response.location !== null) {
       const target = internalPath(response.location);
-      if (target === null) break;
-      aliases.set(path, target);
-      enqueue(target);
-      response = null;
-      break;
+      if (target !== null) {
+        aliases.set(path, target);
+        enqueue(target);
+        response = null;
+      }
     }
     if (response === null) continue;
     if (response.status !== 200) {

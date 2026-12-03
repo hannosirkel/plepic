@@ -120,6 +120,7 @@ const redisLockingModule = {
  * than forwarding it, so it cannot reach a shopper. `tests/media-provider.test.ts`
  * exercises the provider this config registers.
  */
+// biome-ignore lint/style/noCommonJs: Medusa loads this file as CommonJS and reads `module.exports`.
 module.exports = defineConfig({
   projectConfig: {
     databaseUrl: runtime.databaseUrl,
