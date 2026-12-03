@@ -501,14 +501,16 @@ describe("projectConfig.redisUrl, which is the session store and nothing else", 
    * `connect-redis` session store from `projectConfig.redisUrl` **and**
    * `projectConfig.redisOptions`, so a password left out of the options is a
    * session store that cannot authenticate — on a backend whose modules all
-   * connected fine.
+   * connected fine. Since Medusa 2.23 that client is node-redis's
+   * `createClient`, which takes `password` in the same options object, so the
+   * `{ password }` shape `redisConnectionOptions` returns still authenticates.
    */
   it("is the exact pair the framework's session store reads", () => {
-    const source = frameworkSource("http/express-loader.js");
+    const source = frameworkSource("http/express-loader.js").replace(/\s+/g, " ");
 
     expect(source).toContain("configModule?.projectConfig?.redisUrl");
     expect(source).toContain(
-      "new ioredis_1.default(configModule.projectConfig.redisUrl, configModule.projectConfig.redisOptions",
+      "(0, redis_1.createClient)({ ...configModule.projectConfig.redisOptions, url: configModule.projectConfig.redisUrl, })",
     );
   });
 

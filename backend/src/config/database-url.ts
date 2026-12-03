@@ -148,9 +148,14 @@ export function resolveDatabaseUrl(environment: RuntimeEnvironment): string {
  */
 export type DatabaseSslSetting = false | true | { readonly rejectUnauthorized: false };
 
-export interface DatabaseDriverOptions {
+/**
+ * A type alias, not an interface: Medusa 2.23 types `databaseDriverOptions` as
+ * `Record<string, unknown> & …`, and only an alias gets the implicit index
+ * signature that assignment needs.
+ */
+export type DatabaseDriverOptions = {
   readonly connection: { readonly ssl: DatabaseSslSetting };
-}
+};
 
 /** libpq's vocabulary, restricted to the three modes this deployment can mean. */
 const sslModes = ["disable", "require", "verify-full"] as const;

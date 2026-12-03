@@ -2065,7 +2065,7 @@ the list and this sentence as the reason it is that long.
 CI runs it in this exact immutable image:
 
 ```text
-mcr.microsoft.com/playwright:v1.64.1-noble@sha256:bdfda2a8fdf48707c5e50a49bd3e06d8d0c759153dc8ee057d8a81c3450bb3e9
+mcr.microsoft.com/playwright:v1.65.2-noble@sha256:3f936b2fe433744e8e63bb238a2659b9eb1fdd201d7aa65e4c43f2a84726f97c
 ```
 
 Never create or refresh snapshot files from a bare workstation: browser fonts
@@ -2076,7 +2076,7 @@ repository root:
 ```bash
 docker run --rm --init --ipc=host --network host --user "$(id -u):$(id -g)" \
   -v "$PWD:/w" -w /w \
-  mcr.microsoft.com/playwright:v1.64.1-noble@sha256:bdfda2a8fdf48707c5e50a49bd3e06d8d0c759153dc8ee057d8a81c3450bb3e9 \
+  mcr.microsoft.com/playwright:v1.65.2-noble@sha256:3f936b2fe433744e8e63bb238a2659b9eb1fdd201d7aa65e4c43f2a84726f97c \
   sh -lc 'npm ci && npm -w storefront exec -- playwright test --update-snapshots'
 ```
 
