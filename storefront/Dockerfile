@@ -27,8 +27,8 @@
 # each one, and `scripts/images.test.ts` holds this file to declaring no build
 # argument. The storefront reads all of it from `process.env` per request.
 
-# node:24.23.0-trixie-slim
-FROM node:24.23.0-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143 AS build
+# node:26.14.0-trixie-slim
+FROM node:26.14.0-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS build
 
 WORKDIR /src
 
@@ -51,8 +51,8 @@ COPY storefront/ storefront/
 # by a build.
 RUN NODE_ENV=production npm run build --workspace storefront
 
-# node:24.23.0-trixie-slim
-FROM node:24.23.0-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143 AS runtime
+# node:26.14.0-trixie-slim
+FROM node:26.14.0-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS runtime
 
 # `org.opencontainers.image.source` is not set here, and it is not omitted
 # either: `release.yml` and `deploy-test.yml` each pass it to both builds as a
