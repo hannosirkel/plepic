@@ -74,7 +74,7 @@ function allRuleBodies(css: string, selector: string): string {
 }
 
 describe("the banner renders", () => {
-  const html = renderToStaticMarkup(<ConsentBanner copy={consentCopy("en")} onAccept={() => {}} onDecline={() => {}} />);
+  const html = renderToStaticMarkup(<ConsentBanner copy={consentCopy("en")} onAccept={() => undefined} onDecline={() => undefined} />);
 
   it("is a labelled dialog a screen reader can announce", () => {
     expect(html).toContain('role="dialog"');

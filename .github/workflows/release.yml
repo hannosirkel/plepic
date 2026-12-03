@@ -37,7 +37,7 @@ permissions: {}
 
 jobs:
   validate:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
     # The same three service containers `validate.yml` declares, pinned to the
@@ -60,8 +60,8 @@ jobs:
           --health-timeout 5s
           --health-retries 20
       redis:
-        # redis:8.4.0-bookworm
-        image: redis:8.4.0-bookworm@sha256:c22af04bb576503bf16b3e34a1fd2fd82de0f765afd866d2e380145e0af30d78
+        # redis:8.12.0-trixie
+        image: redis:8.12.0-trixie@sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed
         ports:
           - 6379:6379
         options: >-
@@ -96,6 +96,16 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Set up Node.js
+        # The Node.js major the two images are built on. Renovate moves this,
+        # the images' base and @types/node together (renovate.json).
+        # actions/setup-node v7.2.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "26"
+          # No dependency cache in the workflow that publishes to live.
+          package-manager-cache: false
+
       - name: Install locked dependencies
         run: npm ci
 
@@ -105,7 +115,7 @@ jobs:
           bash scripts/validate
 
   gate:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
     outputs:
@@ -152,7 +162,7 @@ jobs:
 
   build:
     needs: [validate, gate]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
       packages: write
@@ -263,7 +273,7 @@ jobs:
 
   promote:
     needs: [validate, gate, build]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     environment: live
     permissions: {}
     env:

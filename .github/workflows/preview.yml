@@ -35,7 +35,7 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository &&
       (github.event.action != 'labeled' || github.event.label.name == 'preview') &&
       contains(github.event.pull_request.labels.*.name, 'preview')
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
       # The issue events say who applied the label; the pull request says
@@ -139,7 +139,7 @@ jobs:
   build:
     needs: gate
     if: needs.gate.outputs.proceed == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     container:
       # The image `validate.yml`'s browser job runs in: Playwright 1.65.2, Noble
       # amd64, by immutable digest. The preview is crawled by the same browser
@@ -168,6 +168,14 @@ jobs:
         with:
           ref: ${{ needs.gate.outputs.head_sha }}
           persist-credentials: false
+
+      - name: Set up Node.js
+        # The Node.js major the two images are built on. Renovate moves this,
+        # the images' base and @types/node together (renovate.json).
+        # actions/setup-node v7.2.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "26"
 
       - name: Install locked dependencies
         run: npm ci
@@ -241,7 +249,7 @@ jobs:
 
   deploy:
     needs: [gate, build]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     # Same rule as `build`: a run that does not publish never joins the group.
     concurrency:
       group: ${{ needs.gate.outputs.proceed == 'true' && 'plepic-preview' || format('plepic-preview-idle-{0}', github.run_id) }}
@@ -265,7 +273,7 @@ jobs:
 
   comment:
     needs: [gate, deploy]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     # Runs no pull request code, and holds the only write grant on the pull
     # request. It keeps a single comment current rather than adding one per push.
     permissions:

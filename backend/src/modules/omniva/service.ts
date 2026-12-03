@@ -406,6 +406,7 @@ export default class OmnivaFulfillmentProviderService extends AbstractFulfillmen
     try {
       ({ barcode } = await client.registerShipment(registrationBody, fulfillmentId));
     } catch (error) {
+      // biome-ignore lint/style/useErrorCause: MedusaError takes no cause; its type and message carry what the caller needs.
       throw new MedusaError(
         error instanceof OmnivaRefusal
           ? MedusaError.Types.INVALID_DATA

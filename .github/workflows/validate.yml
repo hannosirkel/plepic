@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   validate:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     # PostgreSQL, Redis and an SMTP sink, so a suite that needs a real data
     # service has one. All three are pinned to the **same digests** as the
     # services in `compose.yaml` and in `release.yml`, which is the point:
@@ -49,8 +49,8 @@ jobs:
           --health-timeout 5s
           --health-retries 20
       redis:
-        # redis:8.4.0-bookworm
-        image: redis:8.4.0-bookworm@sha256:c22af04bb576503bf16b3e34a1fd2fd82de0f765afd866d2e380145e0af30d78
+        # redis:8.12.0-trixie
+        image: redis:8.12.0-trixie@sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed
         ports:
           - 6379:6379
         options: >-
@@ -110,6 +110,14 @@ jobs:
           args: --no-progress --config lychee.toml './**/*.md'
           fail: true
 
+      - name: Set up Node.js
+        # The Node.js major the two images are built on. Renovate moves this,
+        # the images' base and @types/node together (renovate.json).
+        # actions/setup-node v7.2.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "26"
+
       - name: Install locked dependencies
         run: npm ci
 
@@ -134,7 +142,7 @@ jobs:
           ./gitleaks git --redact --verbose
 
   playwright:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     container:
       # Playwright 1.65.2, Noble amd64; screenshot baselines must be produced
       # by this exact immutable image (also documented in README.md).
@@ -145,6 +153,14 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+
+      - name: Set up Node.js
+        # The Node.js major the two images are built on. Renovate moves this,
+        # the images' base and @types/node together (renovate.json).
+        # actions/setup-node v7.2.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "26"
 
       - name: Install locked dependencies
         run: npm ci
@@ -168,7 +184,7 @@ jobs:
           retention-days: 7
 
   store-smoke:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     # One request against a **running** Medusa, before merge.
     #
     # The `validate` job above runs 2,967 unit tests and cannot see the class of
@@ -209,6 +225,14 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+
+      - name: Set up Node.js
+        # The Node.js major the two images are built on. Renovate moves this,
+        # the images' base and @types/node together (renovate.json).
+        # actions/setup-node v7.2.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "26"
 
       - name: Install locked dependencies
         run: npm ci

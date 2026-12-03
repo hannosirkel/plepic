@@ -22,8 +22,8 @@
 # reads. `src/config/runtime.ts` re-reads all of it from `process.env` at
 # start-up, from the Secrets the `deploys` manifests project.
 
-# node:24.23.0-trixie-slim
-FROM node:24.23.0-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143 AS build
+# node:26.14.0-trixie-slim
+FROM node:26.14.0-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS build
 
 WORKDIR /src
 
@@ -92,8 +92,8 @@ RUN NODE_ENV=production \
 # development half omitted. It is installed in its own stage so that no
 # compiler, no `@swc`, no `typescript` and no build cache reaches the image
 # that ships.
-# node:24.23.0-trixie-slim
-FROM node:24.23.0-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143 AS runtime-dependencies
+# node:26.14.0-trixie-slim
+FROM node:26.14.0-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS runtime-dependencies
 
 WORKDIR /src
 
@@ -116,16 +116,16 @@ RUN npm ci --omit=dev --workspace backend --include-workspace-root \
 # It is here at all as a *production* transitive dependency, so `--omit=dev`
 # does not remove it:
 #
-#     @medusajs/medusa -> @medusajs/admin-bundler -> vite ^5.4.21
-#       -> esbuild ^0.21.3 -> @esbuild/linux-x64 (bin/esbuild, a Go binary)
+#     @medusajs/framework -> @medusajs/types -> vite 8
+#       -> esbuild 0.28 (directly, and through tsx)
+#       -> @esbuild/linux-x64 (bin/esbuild, a Go binary)
 #
 # The whole package goes, not just the `@esbuild/*` platform package, because
 # there are **two** copies of that one binary: esbuild's `install.js` copies
 # the platform binary over its own `bin/esbuild` shim on install, so the tree
 # carries it at both `@esbuild/linux-x64/bin/esbuild` and
-# `@medusajs/admin-bundler/node_modules/esbuild/bin/esbuild`. Trivy reports
-# one finding for the two identical files, so removing only the first moves
-# the finding rather than clearing it.
+# `esbuild/bin/esbuild`. Trivy reports one finding for the two identical
+# files, so removing only the first moves the finding rather than clearing it.
 #
 # `@medusajs/admin-bundler` exports four entry points. Three of them —
 # `build`, `develop` and `plugin` — `await import("vite")`, and all three are
@@ -137,12 +137,21 @@ RUN npm ci --omit=dev --workspace backend --include-workspace-root \
 # those three functions, loading `@medusajs/admin-bundler` does not load vite,
 # and nothing loads esbuild.
 #
-# Deleting it rather than overriding the version is deliberate. vite 5.4.21
-# accepts `esbuild@^0.21.3`, and the newest release in that range, 0.21.5, is
-# the one already here — built against Go 1.20.12, which is what the scanner
-# reports. Only much later esbuild minors carry a patched Go, and forcing one
-# past vite's range would change the compiler that `medusa build` runs with in
-# the stage above, to fix a binary that never executes in the stage below.
+# Deleting it rather than overriding the version is deliberate. When the
+# scanner first reported it, under vite 5.4.21, the newest esbuild that vite
+# accepted (0.21.5, built against Go 1.20.12) was the one already here, and
+# forcing a later one past vite's range would have changed the compiler that
+# `medusa build` runs with in the stage above, to fix a binary that never
+# executes in the stage below. It still never executes, so it still goes.
+#
+# The TypeScript compiler goes the same way. Since TypeScript 7 it is a Go
+# binary (`@typescript/typescript-linux-x64`), and it reaches the runtime tree
+# without being a production dependency of anything: `i18next`,
+# `react-i18next` and `cva` declare it an optional peer, and npm keeps an
+# optional peer that the root's devDependencies satisfy. Nothing at run time
+# compiles TypeScript — the image runs the `.js` that `medusa build` emitted,
+# and Medusa's CLI only looks for a compiler to hand ts-node, which is not
+# installed here either.
 #
 # The two halves below are a removal and an assertion, and they are separate on
 # purpose, because a removal by name can only ever delete what it was told to
@@ -179,11 +188,13 @@ RUN npm ci --omit=dev --workspace backend --include-workspace-root \
 # time; a dependency tree that *drops* it passes. `scripts/images.test.ts`
 # holds this file to carrying both halves.
 RUN find . -depth \( -name esbuild -o -name '@esbuild' \) -exec rm -rf {} + \
+  && find . -depth \( -path '*/node_modules/typescript' \
+       -o -path '*/node_modules/@typescript' \) -exec rm -rf {} + \
   && test -z "$(find . -type f \( -perm -u+x -o -size +1M \) \
        -exec grep -la 'Go buildinf:' {} + 2>/dev/null)"
 
-# node:24.23.0-trixie-slim
-FROM node:24.23.0-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143 AS runtime
+# node:26.14.0-trixie-slim
+FROM node:26.14.0-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS runtime
 
 # `org.opencontainers.image.source` is deliberately **not** here, and it is
 # not omitted either: `release.yml` and `deploy-test.yml` each pass it to both
@@ -224,29 +235,24 @@ ENV MEDUSA_DISABLE_TELEMETRY=true
 # which means the predeploy Job never migrates and no pod ever serves.
 ENV NODE_PATH=/app/node_modules
 
-# npm is upgraded, in the image that ships, because it is this image's
+# npm is pinned, in the image that ships, because it is this image's
 # entrypoint and it carries its own vendored dependency tree.
 #
 # `hannosirkel/deploys` runs all four of this image's roles with
 # `args: [npm, run, <script>]`, so npm cannot be removed here the way it is
-# from the storefront image. That leaves its vendored copy of `tar` in the
-# scan: the base image's npm 11.16.0 vendors `tar` 7.5.15 at
-# `/usr/local/lib/node_modules/npm/node_modules/tar`, which the Trivy gate in
-# `release.yml` fails on. It reaches the image through the base image and not
-# through `package-lock.json` — `npm ls tar` in this repository is empty — so
-# no `overrides` entry in any `package.json` here can touch it.
+# from the storefront image. That leaves its vendored copy of `tar` at
+# `/usr/local/lib/node_modules/npm/node_modules/tar` in the scan, and the
+# Trivy gate in `release.yml` fails on a vulnerable one. It reaches the image
+# through the base image and not through `package-lock.json` — `npm ls tar` in
+# this repository is empty — so no `overrides` entry in any `package.json` here
+# can touch it. The Node 24 base images shipped npm 11.16.0 with `tar` 7.5.15,
+# which is why this instruction exists.
 #
-# 11.19.0 is the newest npm 11. 11.18.0 is where the vendored `tar` was first
-# fixed to 7.5.19 and would clear the finding too; the newest of the major is
-# taken because it also carries everything fixed between the two, and the major
-# is deliberately unchanged from the 11.16.0 the base image ships, so `npm run`
-# behaves exactly as it did.
-#
-# Upgrading npm in place is the smallest lever available: no Node release on
-# the 24 LTS line ships a fixed npm — 24.19.0, the newest, is still on 11.17.0,
-# whose vendored `tar` is 7.5.16 — so the alternative is moving both images off
-# LTS onto the Node 26 current line to change a package manager's vendored
-# library.
+# 11.21.3 is the newest npm 11 and the version the Node 26.14 base image ships,
+# with `tar` 7.5.22; the install is a no-op today. It stays so that the npm the
+# image runs is named here rather than inherited: a base image update cannot
+# change the package manager under `npm run` without this line changing too,
+# and when a vendored finding next arrives, raising this pin is the lever.
 #
 # Pinned exactly, never a range: a floating package manager would make two
 # builds of one source revision differ, which is the property the whole
@@ -260,7 +266,7 @@ ENV NODE_PATH=/app/node_modules
 # global install leaves 30 MB of cache and a Node compile cache in the layer
 # that ships, and the `deploys` manifests then mount an `emptyDir` over `/tmp`
 # and hide it. Dead weight that nothing can even read.
-RUN npm install --global npm@11.19.0 \
+RUN npm install --global npm@11.21.3 \
   && rm -rf /tmp/.npm /tmp/node-compile-cache
 
 # corepack and yarn go, and only npm stays.
@@ -283,11 +289,11 @@ RUN npm install --global npm@11.19.0 \
 # so a removal that took npm with it fails here rather than in a crash-looping
 # Deployment whose `args: [npm, run, start]` no longer resolve.
 #
-# The `test` checks yarn, not corepack: the Node 24.23 base image stopped
-# shipping corepack, so its removal is kept for older bases and its absence is
-# still proved by the `!` below.
-RUN test -x /usr/local/bin/yarn \
-  && rm -rf /usr/local/lib/node_modules/corepack /usr/local/bin/corepack \
+# There is no `test` that either was present: the Node 24.23 base image stopped
+# shipping corepack and the Node 26 one ships no yarn either. The removal is
+# kept for an older or different base, and the absence of all three is proved
+# by the `!` below.
+RUN rm -rf /usr/local/lib/node_modules/corepack /usr/local/bin/corepack \
     /opt/yarn-v* /usr/local/bin/yarn /usr/local/bin/yarnpkg \
   && ! command -v corepack && ! command -v yarn && ! command -v yarnpkg \
   && command -v npm && command -v node

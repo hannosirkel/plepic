@@ -148,7 +148,9 @@ async function runModuleLoaders(
       return Promise.resolve();
     }
 
-    disconnect(): void {}
+    disconnect(): void {
+      // Nothing to close: the stub holds no connection.
+    }
   }
 
   const shimPath = require_.resolve(redisPackage);

@@ -81,9 +81,7 @@ function withoutBlockComments(text: string): string {
 function relativeImportSpecifiers(filePath: string): string[] {
   const text = withoutBlockComments(readFileSync(filePath, "utf8"));
   const specifiers: string[] = [];
-  const pattern = /from\s*["']([^"']+)["']/g;
-  let match: RegExpExecArray | null;
-  while ((match = pattern.exec(text)) !== null) {
+  for (const match of text.matchAll(/from\s*["']([^"']+)["']/g)) {
     const specifier = match[1] ?? "";
     if (specifier.startsWith(".")) specifiers.push(specifier);
   }

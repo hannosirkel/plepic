@@ -8,7 +8,7 @@
   "scripts": {
     "build": "NODE_PATH=./node_modules medusa build",
     "dev": "medusa develop",
-    "redis:preflight": "if [ -f ./src/config/redis-preflight.js ]; then node ./src/config/redis-preflight.js; else node -r ts-node/register ./src/config/redis-preflight.ts; fi",
+    "redis:preflight": "if [ -f ./src/config/redis-preflight.js ]; then node ./src/config/redis-preflight.js; else TS_NODE_COMPILER=@typescript/typescript6 node -r ts-node/register ./src/config/redis-preflight.ts; fi",
     "start": "npm run redis:preflight && medusa start",
     "start:worker": "npm run redis:preflight && MEDUSA_WORKER_MODE=worker medusa start",
     "//predeploy": "--execute-safe-links keeps db:migrate's internal link sync from prompting; the predeploy Job requests no stdin and cannot answer one. The flag DISCARDS delete and notify link actions rather than converting them, so removed links leave orphaned tables until someone reviews them on a terminal with a bare `medusa db:sync-links`. See README, 'The predeploy Job cannot answer a prompt'.",
@@ -34,24 +34,24 @@
     "@medusajs/payment-stripe": "2.23.1",
     "@medusajs/ui": "4.3.1",
     "@tanstack/react-query": "5.108.4",
-    "nodemailer": "9.1.1",
-    "react-i18next": "18.0.1",
+    "nodemailer": "10.6.3",
+    "react-i18next": "18.0.3",
     "react-router-dom": "7.18.5",
     "redis": "6.4.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@swc/core": "^1.16.22",
-    "@types/node": "^24.19.4",
-    "@types/nodemailer": "8.0.2",
+    "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@typescript/typescript6": "^6.0.2",
     "prop-types": "^15.8.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "ts-node": "^10.9.2",
-    "typescript": "^5.9.3",
-    "vite": "^5.4.21",
-    "vitest": "^4.1.12"
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
   }
 }

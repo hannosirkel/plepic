@@ -796,8 +796,9 @@ bash scripts/validate
 
 Dependency installation is intentionally separate from validation so repeated
 validation runs do not reinstall packages. `scripts/validate` runs lint
-(`eslint`, over the whole repository), a type-check (`tsc --noEmit`), and the
-unit test suite (`vitest run`).
+(`biome lint`, over the whole repository, configured in `biome.json`), a
+type-check (`tsc --noEmit`, TypeScript 7), and the unit test suite
+(`vitest run`).
 
 `vitest.config.ts` at the repository root is a **projects** list, not a single
 `include` array, and it is the one statement of what `npm run test:unit` runs:
@@ -1672,23 +1673,20 @@ entrypoint: all four `deploys` workloads run it as
 be removed and is upgraded instead. corepack and yarn are not the entrypoint
 and nothing invokes them, so they go from this image too. The two images keep
 different sets only where their commands differ; everything neither one runs is
-gone from both. npm is pinned to exactly 11.19.0, the newest npm
-11. 11.18.0 is where the vendored `tar` was first fixed to 7.5.19 and would
-clear the finding too; the newest of the major is taken because it also carries
-everything fixed between the two, and because the major stays what the base
-image ships, so `npm run` behaves as it did. The pin is exact rather than a
-range because a floating package manager would make two builds of one source
-revision differ. No Node release on the 24 LTS line ships a fixed npm — 24.19.0,
-the newest, is still on 11.17.0, whose vendored `tar` is 7.5.16 — so the
-alternative was moving both images onto the Node current line to change a
-package manager's vendored library.
+gone from both. npm is pinned to exactly 11.21.3, the newest npm 11 and the
+version the Node 26.14 base image ships, whose vendored `tar` is 7.5.22. On
+the Node 24 base images the pin was what cleared the finding, because no Node
+24 release shipped a fixed npm; on Node 26 it is a no-op install that keeps the
+npm under `npm run` named in the Dockerfile instead of inherited from whatever
+the base image carries. The pin is exact rather than a range because a floating
+package manager would make two builds of one source revision differ.
 
 **The backend image has no esbuild.** It arrives as a *production* transitive
-dependency, so `--omit=dev` leaves it: `@medusajs/medusa` →
-`@medusajs/admin-bundler` → `vite ^5.4.21` → `esbuild ^0.21.3`, whose platform
-package ships a Go binary, and the Go standard library compiled into that
-binary is what the scanner reports. Nothing in the runtime path calls it.
-`@medusajs/admin-bundler` exports four entry points; `build`, `develop` and
+dependency, so `--omit=dev` leaves it: `@medusajs/framework` →
+`@medusajs/types` → `vite` 8 → `esbuild` 0.28 (directly, and again through
+`tsx`), whose platform package ships a Go binary, and the Go standard library
+compiled into that binary is what the scanner reports. Nothing in the runtime
+path calls it. `@medusajs/admin-bundler` exports four entry points; `build`, `develop` and
 `plugin` `await import("vite")` and are all build-time commands that run in the
 build stage, while `serve` — the only one `medusa start` reaches, through the
 framework's admin loader — is `compression`, `express`, `fs` and `path` serving
@@ -1696,14 +1694,21 @@ the pre-built bundle out of `public/admin`. Because those vite imports are
 dynamic and inside those three functions, loading `@medusajs/admin-bundler`
 loads neither vite nor esbuild.
 
-Deleting it beats overriding its version. vite 5.4.21 accepts `esbuild@^0.21.3`
-and the newest release in that range is the one already installed, so an
-override that fixed anything would have to be forced past vite's range, and
-that would change the compiler `medusa build` runs with in order to fix a binary
-that never executes. The removal takes the whole package because the same binary
+Deleting it beats overriding its version. When the scanner last reported it,
+under vite 5, the newest esbuild that vite accepted was the one already
+installed, so an override that fixed anything would have had to be forced past
+vite's range and change the compiler `medusa build` runs with, to fix a binary
+that never executes. A binary that never executes is not worth shipping to be
+scanned again with each Go release. The removal takes the whole package because the same binary
 is present twice — esbuild's `install.js` copies the platform binary over its
 own `bin/esbuild` shim — and Trivy reports one finding for the two identical
 files, so removing one copy moves the finding rather than clearing it.
+
+**The backend image has no TypeScript compiler either.** TypeScript 7's
+compiler is a Go binary, and it reaches the runtime tree as an optional peer of
+`i18next`, `react-i18next` and `cva` that the root's devDependencies satisfy.
+The image runs the JavaScript `medusa build` emitted, so the same stage deletes
+`typescript` and `@typescript/*` from the runtime tree.
 
 **Each removal comes with an assertion, and the assertion is the part that is
 worth anything.** A removal by name can only delete what it was told to look

@@ -159,7 +159,7 @@ async function stubOmx(options: StubOmxOptions): Promise<StubOmx> {
         if (
           receiverAddress !== null &&
           typeof receiverAddress === "object" &&
-          Object.prototype.hasOwnProperty.call(receiverAddress, "city")
+          Object.hasOwn(receiverAddress, "city")
         ) {
           response.writeHead(500, { "Content-Type": "application/json" });
           response.end(JSON.stringify(unrecognizedCityFieldResponse()));
