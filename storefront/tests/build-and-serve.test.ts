@@ -35,9 +35,8 @@
  *
  * This suite is slow (`next build` is not instant) and is why
  * `vitest.config.ts` raises the suite timeouts. `afterAll` always removes
- * `.next` again — the repository root's `eslint .` has no ignore entry for a
- * generated build directory, and this suite must not leave one lying around
- * for that run to trip over.
+ * `.next` again, so this suite leaves no generated build directory lying
+ * around for a later lint or type-check run to trip over.
  */
 
 import { spawn, spawnSync } from "node:child_process";

@@ -271,10 +271,10 @@ export type Word = { text: string; x: number; y: number };
 
 /** The words of `pdftotext -bbox`, per sheet, each with the centre of its box. */
 export function parseWords(xhtml: string): Word[][] {
-  const unescape = (text: string) => text.replace(/&(amp|lt|gt|quot|apos|#39);/g, (_, name: string) => ({ amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", "#39": "'" })[name] ?? "");
+  const unescapeEntities = (text: string) => text.replace(/&(amp|lt|gt|quot|apos|#39);/g, (_, name: string) => ({ amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", "#39": "'" })[name] ?? "");
   return xhtml.split(/<page [^>]*>/).slice(1).map((page) =>
     [...page.matchAll(/<word xMin="([-\d.]+)" yMin="([-\d.]+)" xMax="([-\d.]+)" yMax="([-\d.]+)">([^<]*)<\/word>/g)].map((word) => ({
-      text: unescape(word[5] ?? ""), x: (Number(word[1]) + Number(word[3])) / 2, y: (Number(word[2]) + Number(word[4])) / 2,
+      text: unescapeEntities(word[5] ?? ""), x: (Number(word[1]) + Number(word[3])) / 2, y: (Number(word[2]) + Number(word[4])) / 2,
     })));
 }
 

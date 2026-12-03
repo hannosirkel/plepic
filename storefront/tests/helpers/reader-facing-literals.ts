@@ -11,9 +11,11 @@
  *
  * It parses with the TypeScript compiler rather than matching text, because
  * the question is about syntax: the same two words are a sentence in JSX
- * text and nothing at all in a `className` or a module path.
+ * text and nothing at all in a `className` or a module path. TypeScript 7's
+ * `typescript` package exposes no compiler API, so the parser comes from
+ * `@typescript/typescript6`, the TypeScript 6 API published beside it.
  */
-import ts from "typescript";
+import ts from "@typescript/typescript6";
 
 /** Attributes whose value a reader meets as words. */
 const READER_FACING_ATTRIBUTES: ReadonlySet<string> = new Set([

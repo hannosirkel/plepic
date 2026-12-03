@@ -1184,7 +1184,7 @@ describe("payment return, consent, and 404 under the marker fixture", () => {
 
     it(`uses ${locale} copy for consent and the 404 body`, async () => {
       const banner = renderToStaticMarkup(
-        <ConsentBanner locale={locale} copy={consentCopy(locale)} onAccept={() => {}} onDecline={() => {}} />,
+        <ConsentBanner locale={locale} copy={consentCopy(locale)} onAccept={() => undefined} onDecline={() => undefined} />,
       );
       const missing = renderToStaticMarkup(await NotFoundContent({ locale }));
       expect(editionsMarkedIn(banner)).toEqual([locale]);

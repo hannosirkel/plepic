@@ -796,8 +796,9 @@ bash scripts/validate
 
 Dependency installation is intentionally separate from validation so repeated
 validation runs do not reinstall packages. `scripts/validate` runs lint
-(`eslint`, over the whole repository), a type-check (`tsc --noEmit`), and the
-unit test suite (`vitest run`).
+(`biome lint`, over the whole repository, configured in `biome.json`), a
+type-check (`tsc --noEmit`, TypeScript 7), and the unit test suite
+(`vitest run`).
 
 `vitest.config.ts` at the repository root is a **projects** list, not a single
 `include` array, and it is the one statement of what `npm run test:unit` runs:
@@ -1702,6 +1703,12 @@ scanned again with each Go release. The removal takes the whole package because 
 is present twice — esbuild's `install.js` copies the platform binary over its
 own `bin/esbuild` shim — and Trivy reports one finding for the two identical
 files, so removing one copy moves the finding rather than clearing it.
+
+**The backend image has no TypeScript compiler either.** TypeScript 7's
+compiler is a Go binary, and it reaches the runtime tree as an optional peer of
+`i18next`, `react-i18next` and `cva` that the root's devDependencies satisfy.
+The image runs the JavaScript `medusa build` emitted, so the same stage deletes
+`typescript` and `@typescript/*` from the runtime tree.
 
 **Each removal comes with an assertion, and the assertion is the part that is
 worth anything.** A removal by name can only delete what it was told to look
