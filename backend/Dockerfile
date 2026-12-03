@@ -101,7 +101,13 @@ COPY package.json package-lock.json ./
 COPY backend/package.json backend/package.json
 COPY storefront/package.json storefront/package.json
 
-RUN npm ci --omit=dev --workspace backend --include-workspace-root
+# `backend/node_modules` exists only when hoisting leaves something nested
+# there. Medusa 2.23 with React 19 resolves without conflicts, so npm hoists
+# every package to the root and creates no such directory, and the runtime
+# stage's `COPY` of it then fails the build. The empty directory keeps that
+# `COPY` valid for both layouts.
+RUN npm ci --omit=dev --workspace backend --include-workspace-root \
+  && mkdir -p backend/node_modules
 
 # esbuild is deleted from the runtime tree, because it is a build tool that
 # ships a compiled Go standard library and nothing in the runtime path calls
