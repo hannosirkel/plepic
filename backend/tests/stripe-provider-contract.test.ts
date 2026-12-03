@@ -113,12 +113,16 @@ describe("Medusa Stripe provider lifecycle contract", () => {
       context: { idempotency_key: "refund-idempotency-key" },
     })).resolves.toMatchObject({ data: { id: "pi_synthetic" } });
 
+    // Medusa 2.23 passes Stripe's (id, params, options) form to cancel and
+    // capture, with no params; the idempotency key stays in the options.
     expect(stripeSdk.paymentIntents.cancel).toHaveBeenCalledWith(
       "pi_synthetic",
+      undefined,
       { idempotencyKey: "cancel-idempotency-key" },
     );
     expect(stripeSdk.paymentIntents.capture).toHaveBeenCalledWith(
       "pi_synthetic",
+      undefined,
       { idempotencyKey: "capture-idempotency-key" },
     );
     expect(stripeSdk.refunds.create).toHaveBeenCalledWith(
