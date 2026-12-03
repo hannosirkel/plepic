@@ -2753,7 +2753,7 @@ describe("a Stripe signature still verifies after the storefront has proxied it"
 
   it("verifies with Stripe's own verifier against the bytes the backend received", async () => {
     const { default: Stripe } = await import("stripe");
-    const stripe = new Stripe("sk_test_synthetic_never_used", { apiVersion: "2025-09-30.clover" });
+    const stripe = new Stripe("sk_test_synthetic_never_used");
 
     const payload = JSON.stringify({
       id: "evt_synthetic",
@@ -2800,7 +2800,7 @@ describe("a Stripe signature still verifies after the storefront has proxied it"
    */
   it("fails verification when the proxied body differs by a single byte", async () => {
     const { default: Stripe } = await import("stripe");
-    const stripe = new Stripe("sk_test_synthetic_never_used", { apiVersion: "2025-09-30.clover" });
+    const stripe = new Stripe("sk_test_synthetic_never_used");
 
     const payload = JSON.stringify({ id: "evt_synthetic_two", type: "charge.succeeded" });
     const header = stripe.webhooks.generateTestHeaderString({ payload, secret: WEBHOOK_SECRET });
