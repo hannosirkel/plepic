@@ -55,7 +55,7 @@ services:
 
   redis:
     # redis:7.4.12-bookworm
-    image: redis:7.4.12-bookworm@sha256:6b645a37f49b0546582468706b32e71a8b7fbb5ba4583d0f9e27a8004716b738
+    image: redis:8.4.0-bookworm@sha256:c22af04bb576503bf16b3e34a1fd2fd82de0f765afd866d2e380145e0af30d78
     # Authenticated, and AOF-persistent, because that is how the cluster runs
     # it. Redis carries the newsletter rate-limit counter, the session store,
     # and — since the backend and `plepic-worker` have to be one system rather
