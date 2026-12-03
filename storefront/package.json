@@ -32,7 +32,7 @@
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "stripe": "19.1.0",
-    "typescript": "^5.9.3",
+    "typescript": "^7.0.2",
     "vitest": "^4.1.12"
   }
 }
