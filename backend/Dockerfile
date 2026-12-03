@@ -22,8 +22,8 @@
 # reads. `src/config/runtime.ts` re-reads all of it from `process.env` at
 # start-up, from the Secrets the `deploys` manifests project.
 
-# node:24.22.1-trixie-slim
-FROM node:24.22.1-trixie-slim@sha256:43b9ba1142b8dcf33fa8f922ca1be85714adc444e0586c7cf7726daaeabc1bea AS build
+# node:24.23.0-trixie-slim
+FROM node:24.23.0-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143 AS build
 
 WORKDIR /src
 
@@ -92,8 +92,8 @@ RUN NODE_ENV=production \
 # development half omitted. It is installed in its own stage so that no
 # compiler, no `@swc`, no `typescript` and no build cache reaches the image
 # that ships.
-# node:24.22.1-trixie-slim
-FROM node:24.22.1-trixie-slim@sha256:43b9ba1142b8dcf33fa8f922ca1be85714adc444e0586c7cf7726daaeabc1bea AS runtime-dependencies
+# node:24.23.0-trixie-slim
+FROM node:24.23.0-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143 AS runtime-dependencies
 
 WORKDIR /src
 
@@ -176,8 +176,8 @@ RUN find . -depth \( -name esbuild -o -name '@esbuild' \) -exec rm -rf {} + \
   && test -z "$(find . -type f \( -perm -u+x -o -size +1M \) \
        -exec grep -la 'Go buildinf:' {} + 2>/dev/null)"
 
-# node:24.22.1-trixie-slim
-FROM node:24.22.1-trixie-slim@sha256:43b9ba1142b8dcf33fa8f922ca1be85714adc444e0586c7cf7726daaeabc1bea AS runtime
+# node:24.23.0-trixie-slim
+FROM node:24.23.0-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143 AS runtime
 
 # `org.opencontainers.image.source` is deliberately **not** here, and it is
 # not omitted either: `release.yml` and `deploy-test.yml` each pass it to both
@@ -276,7 +276,11 @@ RUN npm install --global npm@11.19.0 \
 # between this instruction and the storefront's, asserted rather than described,
 # so a removal that took npm with it fails here rather than in a crash-looping
 # Deployment whose `args: [npm, run, start]` no longer resolve.
-RUN test -x /usr/local/bin/corepack \
+#
+# The `test` checks yarn, not corepack: the Node 24.23 base image stopped
+# shipping corepack, so its removal is kept for older bases and its absence is
+# still proved by the `!` below.
+RUN test -x /usr/local/bin/yarn \
   && rm -rf /usr/local/lib/node_modules/corepack /usr/local/bin/corepack \
     /opt/yarn-v* /usr/local/bin/yarn /usr/local/bin/yarnpkg \
   && ! command -v corepack && ! command -v yarn && ! command -v yarnpkg \

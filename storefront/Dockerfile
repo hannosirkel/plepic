@@ -27,8 +27,8 @@
 # each one, and `scripts/images.test.ts` holds this file to declaring no build
 # argument. The storefront reads all of it from `process.env` per request.
 
-# node:24.22.1-trixie-slim
-FROM node:24.22.1-trixie-slim@sha256:43b9ba1142b8dcf33fa8f922ca1be85714adc444e0586c7cf7726daaeabc1bea AS build
+# node:24.23.0-trixie-slim
+FROM node:24.23.0-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143 AS build
 
 WORKDIR /src
 
@@ -51,8 +51,8 @@ COPY storefront/ storefront/
 # by a build.
 RUN NODE_ENV=production npm run build --workspace storefront
 
-# node:24.22.1-trixie-slim
-FROM node:24.22.1-trixie-slim@sha256:43b9ba1142b8dcf33fa8f922ca1be85714adc444e0586c7cf7726daaeabc1bea AS runtime
+# node:24.23.0-trixie-slim
+FROM node:24.23.0-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143 AS runtime
 
 # `org.opencontainers.image.source` is not set here, and it is not omitted
 # either: `release.yml` and `deploy-test.yml` each pass it to both builds as a
@@ -128,10 +128,12 @@ RUN mkdir -p /app/.next/cache && chown 10001:10001 /app/.next/cache
 # container has no longer holds a package manager.
 #
 # The `test` before the removal and the `!` after it keep it honest across a
-# base image change: the build fails if these were not where it expects them,
-# and fails if any survived. `scripts/images.test.ts` holds this file to
+# base image change: the build fails if npm was not where it expects it, and
+# fails if any package manager survived. corepack has no `test`: the Node 24.23
+# base image stopped shipping it, so it is removed where it is still present
+# and proved absent either way. `scripts/images.test.ts` holds this file to
 # carrying the removal at all.
-RUN test -x /usr/local/bin/npm && test -x /usr/local/bin/corepack \
+RUN test -x /usr/local/bin/npm \
   && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
     /usr/local/lib/node_modules/corepack /usr/local/bin/corepack \
     /opt/yarn-v* /usr/local/bin/yarn /usr/local/bin/yarnpkg \
