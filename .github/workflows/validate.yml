@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   validate:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     # PostgreSQL, Redis and an SMTP sink, so a suite that needs a real data
     # service has one. All three are pinned to the **same digests** as the
     # services in `compose.yaml` and in `release.yml`, which is the point:
@@ -134,7 +134,7 @@ jobs:
           ./gitleaks git --redact --verbose
 
   playwright:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     container:
       # Playwright 1.65.2, Noble amd64; screenshot baselines must be produced
       # by this exact immutable image (also documented in README.md).
@@ -168,7 +168,7 @@ jobs:
           retention-days: 7
 
   store-smoke:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     # One request against a **running** Medusa, before merge.
     #
     # The `validate` job above runs 2,967 unit tests and cannot see the class of
