@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   validate:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     # PostgreSQL, Redis and an SMTP sink, so a suite that needs a real data
     # service has one. All three are pinned to the **same digests** as the
     # services in `compose.yaml` and in `release.yml`, which is the point:
@@ -36,7 +36,7 @@ jobs:
     services:
       postgresql:
         # postgres:17.12-bookworm
-        image: postgres:17.12-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+        image: postgres:19.0-bookworm@sha256:f8b826440669ad283328d2ac8326682539eddd91867904ad5abf4ec19269d241
         env:
           POSTGRES_USER: plepic
           POSTGRES_DB: plepic
@@ -50,7 +50,7 @@ jobs:
           --health-retries 20
       redis:
         # redis:7.4.12-bookworm
-        image: redis:7.4.12-bookworm@sha256:6b645a37f49b0546582468706b32e71a8b7fbb5ba4583d0f9e27a8004716b738
+        image: redis:8.4.0-bookworm@sha256:c22af04bb576503bf16b3e34a1fd2fd82de0f765afd866d2e380145e0af30d78
         ports:
           - 6379:6379
         options: >-
@@ -134,7 +134,7 @@ jobs:
           ./gitleaks git --redact --verbose
 
   playwright:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     container:
       # Playwright 1.65.2, Noble amd64; screenshot baselines must be produced
       # by this exact immutable image (also documented in README.md).
@@ -168,7 +168,7 @@ jobs:
           retention-days: 7
 
   store-smoke:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     # One request against a **running** Medusa, before merge.
     #
     # The `validate` job above runs 2,967 unit tests and cannot see the class of
