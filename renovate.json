@@ -8,6 +8,13 @@
       "enabled": false
     },
     {
+      "description": "compose.yaml and the service containers in validate.yml and release.yml run the same PostgreSQL and Redis images (scripts/images.test.ts holds them to one digest), so a major update of either moves all three files in one pull request. Production runs its own StatefulSets in hannosirkel/deploys: a major here runs local development and CI ahead of production until that database is upgraded too.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["postgres", "redis"],
+      "matchUpdateTypes": ["major"],
+      "groupName": "data services"
+    },
+    {
       "description": "Medusa's packages move together and an upgrade changes the commerce backend: its own pull request, so it can be tested and deployed to the test environment by itself.",
       "matchPackageNames": ["@medusajs/**"],
       "groupName": "Medusa"

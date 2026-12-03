@@ -35,8 +35,8 @@ jobs:
     # held to being identical about is the image.
     services:
       postgresql:
-        # postgres:17.12-bookworm
-        image: postgres:17.12-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+        # postgres:19.0-bookworm
+        image: postgres:19.0-bookworm@sha256:f8b826440669ad283328d2ac8326682539eddd91867904ad5abf4ec19269d241
         env:
           POSTGRES_USER: plepic
           POSTGRES_DB: plepic
@@ -49,8 +49,8 @@ jobs:
           --health-timeout 5s
           --health-retries 20
       redis:
-        # redis:7.4.12-bookworm
-        image: redis:7.4.12-bookworm@sha256:6b645a37f49b0546582468706b32e71a8b7fbb5ba4583d0f9e27a8004716b738
+        # redis:8.4.0-bookworm
+        image: redis:8.4.0-bookworm@sha256:c22af04bb576503bf16b3e34a1fd2fd82de0f765afd866d2e380145e0af30d78
         ports:
           - 6379:6379
         options: >-
