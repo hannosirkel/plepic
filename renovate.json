@@ -8,6 +8,13 @@
       "enabled": false
     },
     {
+      "description": "compose.yaml and the service containers in validate.yml and release.yml run the same PostgreSQL and Redis images (scripts/images.test.ts holds them to one digest), so a major update of either moves all three files in one pull request. Production runs its own StatefulSets in hannosirkel/deploys; move them to the same major before merging one here.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["postgres", "redis"],
+      "matchUpdateTypes": ["major"],
+      "groupName": "data services"
+    },
+    {
       "description": "CI runs the Node.js major the images are built on. A major Node.js update moves both images' base, the setup-node version in the workflows and @types/node in one pull request.",
       "matchPackageNames": ["node", "actions/node-versions", "@types/node"],
       "matchUpdateTypes": ["major"],
