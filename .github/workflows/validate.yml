@@ -94,8 +94,8 @@ jobs:
           zizmor .github/workflows/
 
       - name: Check documentation layout
-        # DavidAnson/markdownlint-cli2-action v24.2.0
-        uses: DavidAnson/markdownlint-cli2-action@21c1be1b93ad9ed58fa840aacc3f279cde2a72ff
+        # DavidAnson/markdownlint-cli2-action v25.1.0
+        uses: DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7
         with:
           globs: '**/*.md'
 
@@ -175,8 +175,8 @@ jobs:
       # the only way to refresh a baseline without running the pinned image.
       - name: Retain the browser results of a failed run
         if: ${{ failure() }}
-        # actions/upload-artifact v7.0.1
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        # actions/upload-artifact v7.0.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: playwright-results-${{ github.sha }}
           path: playwright-results/
