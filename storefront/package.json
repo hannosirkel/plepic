@@ -18,7 +18,7 @@
     "test:unit:watch": "vitest"
   },
   "dependencies": {
-    "@medusajs/js-sdk": "2.23.1",
+    "@medusajs/js-sdk": "2.23.2",
     "@stripe/react-stripe-js": "7.1.0",
     "@stripe/stripe-js": "10.5.0",
     "next": "16.5.0",
