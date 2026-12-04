@@ -122,6 +122,14 @@ const redisLockingModule = {
  */
 // biome-ignore lint/style/noCommonJs: Medusa loads this file as CommonJS and reads `module.exports`.
 module.exports = defineConfig({
+  /**
+   * Medusa 2.23 loads `@medusajs/cloud` by default: admin widgets and a
+   * settings page that fetch announcements from Medusa Cloud. This shop is not
+   * hosted there and keeps Medusa's telemetry off, so the plugin is not loaded.
+   * `disabled` is the switch `defineConfig`'s `resolvePlugins` reads to drop it;
+   * `@medusajs/draft-order` stays, since `defineConfig` keeps its other defaults.
+   */
+  plugins: [{ resolve: "@medusajs/cloud", options: { disabled: true } }],
   projectConfig: {
     databaseUrl: runtime.databaseUrl,
     /**
