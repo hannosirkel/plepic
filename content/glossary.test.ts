@@ -51,6 +51,7 @@ import { es as spanishRulebook } from "../rulebook/text/es/index.js";
 import { et as estonianRulebook } from "../rulebook/text/et/index.js";
 import { fr as frenchRulebook } from "../rulebook/text/fr/index.js";
 import { it as italianRulebook } from "../rulebook/text/it/index.js";
+import { nl as dutchRulebook } from "../rulebook/text/nl/index.js";
 import { en as englishRulebook } from "../rulebook/text/en.js";
 import type { RulebookText } from "../rulebook/text/schema.js";
 import { tlh as klingonRulebook } from "../rulebook/text/tlh/index.js";
@@ -106,7 +107,7 @@ function legalPairs(locale: RulebookLanguage): readonly Pair[] {
  */
 const rulebookTexts: Readonly<Record<GlossaryLocale, RulebookText>> = {
   de: germanRulebook, et: estonianRulebook, tlh: klingonRulebook,
-  fr: frenchRulebook, es: spanishRulebook, it: italianRulebook,
+  fr: frenchRulebook, es: spanishRulebook, it: italianRulebook, nl: dutchRulebook,
 };
 
 /**
@@ -533,7 +534,7 @@ describe("the registered glossaries", () => {
   const registered = Object.entries(glossaries) as [keyof typeof glossaries, Glossary][];
 
   it("include every rulebook language but English", () => {
-    expect(registered.map(([locale]) => locale).toSorted()).toEqual(["de", "es", "et", "fr", "it", "tlh"]);
+    expect(registered.map(([locale]) => locale).toSorted()).toEqual(["de", "es", "et", "fr", "it", "nl", "tlh"]);
   });
 
   it("allow the printed English label beside a translated term", () => {
