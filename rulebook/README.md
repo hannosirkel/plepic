@@ -115,9 +115,9 @@ type as far as the ladder allows; past that there are two remedies, and
 | Remedy | Where | Use it when |
 | --- | --- | --- |
 | Shorten the text | `text/<locale>/` | The sheet has no room around the frame. The rule the text states must stay the same |
-| Grow the frame's box | the edition's entry in `editionBoxes`, `layout/overrides.ts` | The sheet is empty beside or under the frame: a Contents entry, a caption, a heading, a line of a list in a panel |
+| Grow the frame's box | the edition’s `boxes` in `editions.ts`, or its fallback in `layout/overrides.ts` | The sheet is empty beside or under the frame: a Contents entry, a caption, a heading, a line of a list in a panel |
 
-An `editionBoxes` entry adds points to a frame's box on the sides it names
+A box adjustment adds points to a frame's box on the sides it names
 (`left`, `right`, `up`, `down`), for that edition alone. The English layout is
 untouched, and the frame keeps its English box as `englishBox`: that is where
 the published text stands, which is what the leading and the Collisions row
@@ -148,7 +148,7 @@ frame, sheet or font at fault.
 | --- | --- |
 | Sheets | 25 sheets, each within 1 pt of the English sheet's size |
 | Artwork | With the text stripped from both, each sheet differs from the English sheet in at most 2% of its pixels |
-| Fit | Every frame is set at 90% of its English size or more and never under 6 pt, with 95% of its English leading or more, and its text stands at most 3 pt outside its box: the English box, or the one `editionBoxes` grew for the edition |
+| Fit | Every frame is set at 90% of its English size or more and never under 6 pt, with 95% of its English leading or more, and its text stands at most 3 pt outside its box: the English box, or the edition’s adjusted box |
 | Collisions | No two frames' ink overlaps by over 1 pt more than it does in the published English PDF |
 | Glyphs | `pdftotext` returns every frame's text from where the frame was printed; no replacement character; every font is embedded and is one `fonts.ts` allows |
 | Structure | The PDF is tagged, its language is the edition's, and each sheet has one structure element per frame, with headings and lists marked up |

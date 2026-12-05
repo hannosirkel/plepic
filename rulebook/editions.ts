@@ -1,17 +1,24 @@
 import { resolve } from "node:path";
+import type { FrameId, Grow } from "./layout/overrides.js";
 import { de } from "./text/de/index.js";
 import { en } from "./text/en.js";
 import { es } from "./text/es/index.js";
 import { et } from "./text/et/index.js";
 import { fr } from "./text/fr/index.js";
 import { it } from "./text/it/index.js";
+import { dutchBoxes, nl } from "./text/nl/index.js";
 import type { RulebookText } from "./text/schema.js";
 import { tlh } from "./text/tlh/index.js";
 
 /** The published English rulebook: the source of the layout, never rebuilt or replaced. */
 export const englishPdf = "storefront/public/documents/lunar-base-rulebook.pdf";
 
-export type Edition = { tag: string; title: string; text: RulebookText };
+export type Edition = {
+  tag: string;
+  title: string;
+  text: RulebookText;
+  boxes?: Readonly<Partial<Record<FrameId, Grow>>>;
+};
 
 /** Every edition the build and the layout check know. A translation is added here. */
 export const editions: Readonly<Record<string, Edition>> = {
@@ -22,6 +29,7 @@ export const editions: Readonly<Record<string, Edition>> = {
   fr: { tag: "fr", title: "Lunar Base livret de règles", text: fr },
   es: { tag: "es", title: "Lunar Base libro de reglas", text: es },
   it: { tag: "it", title: "Lunar Base regolamento", text: it },
+  nl: { tag: "nl", title: "Lunar Base spelregels", text: nl, boxes: dutchBoxes },
 };
 
 /**
