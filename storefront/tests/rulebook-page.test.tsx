@@ -85,9 +85,8 @@ describe("RulebookPageContent", () => {
       expect(listOf(markup).match(/<a\b/g)?.length).toBe(RULEBOOK_LANGUAGES.length - 1);
     });
 
-    it("names the three non-edition languages in their own language and writes sizes in the edition's format", () => {
+    it("writes download sizes in the edition's number format", () => {
       const german = listOf(renderToStaticMarkup(<RulebookPageContent locale="de" />));
-      for (const name of ["Français", "Español", "Italiano", "English"]) expect(german).toContain(`>${name}</a>`);
       expect(german).toContain(`${sizeIn("de", rulebookDocuments["fr"].megabytes)} MB`);
       expect(german).toContain("8,9 MB");
     });

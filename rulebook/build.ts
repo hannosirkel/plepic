@@ -105,7 +105,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === fileURLToPath(new URL(
   await requireFonts(fonts);
   await access(resolve(root, englishPdf));
   const { work, pdf } = editionPaths(root, locale);
-  const input: BuildInput = { root, locale, edition, sheets: editionSheets(locale), fonts, work };
+  const input: BuildInput = { root, locale, edition, sheets: editionSheets(locale, undefined, edition.boxes), fonts, work };
   const unfit = await printEdition(await composeEdition(input), input, pdf);
   if (unfit.length > 0) {
     const anchors = (id: string) => parseMarkup(edition.text[id as FrameId]).some((block) => block.lines.flat().some((run) => "anchor" in run));

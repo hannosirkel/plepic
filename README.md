@@ -775,7 +775,7 @@ nothing negotiates one from a header, an address or a cookie.
 | Document | Describes |
 | --- | --- |
 | [`docs/current/locales.md`](./docs/current/locales.md) | The editions, how one is chosen, the language selector, where copy lives, how to add a string or a language, the routing, the 404 page, the metadata, and what does not follow the edition |
-| [`docs/current/rulebook.md`](./docs/current/rulebook.md) | The seven rulebook PDFs and how a translated one is built and checked |
+| [`docs/current/rulebook.md`](./docs/current/rulebook.md) | The rulebook PDFs and how a translated one is built and checked |
 | [`docs/current/preview.md`](./docs/current/preview.md) | The pull request preview on GitHub Pages: the label, who can trigger it, what the snapshot is |
 | [`docs/current/translation/`](./docs/current/translation/) | The conventions of German, Estonian, Klingon, French, Spanish and Italian copy |
 | [`docs/issues/`](./docs/issues/) | What is open, and the questions the operator has not answered |

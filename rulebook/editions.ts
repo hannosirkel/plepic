@@ -1,4 +1,5 @@
 import { resolve } from "node:path";
+import type { FrameId, Grow } from "./layout/overrides.js";
 import { de } from "./text/de/index.js";
 import { en } from "./text/en.js";
 import { es } from "./text/es/index.js";
@@ -11,7 +12,12 @@ import { tlh } from "./text/tlh/index.js";
 /** The published English rulebook: the source of the layout, never rebuilt or replaced. */
 export const englishPdf = "storefront/public/documents/lunar-base-rulebook.pdf";
 
-export type Edition = { tag: string; title: string; text: RulebookText };
+export type Edition = {
+  tag: string;
+  title: string;
+  text: RulebookText;
+  boxes?: Readonly<Partial<Record<FrameId, Grow>>>;
+};
 
 /** Every edition the build and the layout check know. A translation is added here. */
 export const editions: Readonly<Record<string, Edition>> = {
