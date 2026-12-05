@@ -11,7 +11,7 @@ import { LOCALES } from "./routes.js";
  * `LOCALES` and everything derived from them untouched. The edition languages
  * come first, in `LOCALES` order, so the page lists them in a stable order.
  */
-export const RULEBOOK_LANGUAGES = [...LOCALES, "fr", "es", "it"] as const;
+export const RULEBOOK_LANGUAGES = [...LOCALES, "fr", "es", "it", "nl"] as const;
 
 export type RulebookLanguage = (typeof RULEBOOK_LANGUAGES)[number];
 
@@ -39,4 +39,5 @@ export const rulebookDocuments: Readonly<Record<RulebookLanguage, RulebookDocume
   fr: { languageTag: "fr", nativeName: "Français", fileName: "lunar-base-rulebook-fr.pdf", megabytes: 9.4, sheetCount: 25 },
   es: { languageTag: "es", nativeName: "Español", fileName: "lunar-base-rulebook-es.pdf", megabytes: 9.4, sheetCount: 25 },
   it: { languageTag: "it", nativeName: "Italiano", fileName: "lunar-base-rulebook-it.pdf", megabytes: 9.4, sheetCount: 25 },
+  nl: { languageTag: "nl", nativeName: "Nederlands", fileName: "lunar-base-rulebook-nl.pdf", megabytes: 9.3, sheetCount: 25 },
 };

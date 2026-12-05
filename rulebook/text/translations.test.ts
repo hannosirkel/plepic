@@ -6,6 +6,7 @@ import { es } from "./es/index.js";
 import { et } from "./et/index.js";
 import { fr } from "./fr/index.js";
 import { it as italian } from "./it/index.js";
+import { nl } from "./nl/index.js";
 import { parseMarkup, plainText, type FrameId, type RulebookText } from "./schema.js";
 import { tlh } from "./tlh/index.js";
 
@@ -21,6 +22,7 @@ const translations: Readonly<Record<string, { text: Partial<RulebookText>; sheet
   fr: { text: fr, sheets: 25 },
   es: { text: es, sheets: 25 },
   it: { text: italian, sheets: 25 },
+  nl: { text: nl, sheets: 25 },
 };
 
 /**

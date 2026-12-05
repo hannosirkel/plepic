@@ -74,6 +74,18 @@
         "storefront/public/documents/lunar-base-rulebook.pdf": "40ef85439b4573495227be7ef905ecc0a30737e7477d294609079f01befce2ee"
       }
     },
+    "nl": {
+      "pdf": {
+        "path": "storefront/public/documents/lunar-base-rulebook-nl.pdf",
+        "sha256": "086502eab7594b43b557e5983dec91b7c46fa5a0c9353c269a09344b30253592"
+      },
+      "sources": {
+        "rulebook/layout/frames.ts": "ca07af96d33a45399c7370d828c712ed2f76f0494769488d580a55082aaf268e",
+        "rulebook/layout/overrides.ts": "78329b88573aafd7e824b4ed36ee01922b7b117ed5fd76da22bcb318992767ad",
+        "rulebook/text/nl/index.ts": "666f355af3b3af5528cf34bf9897cb4a6e0acde3a2a8d723085dafcaa8e85867",
+        "storefront/public/documents/lunar-base-rulebook.pdf": "40ef85439b4573495227be7ef905ecc0a30737e7477d294609079f01befce2ee"
+      }
+    },
     "tlh": {
       "pdf": {
         "path": "storefront/public/documents/lunar-base-rulebook-tlh.pdf",

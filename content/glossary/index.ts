@@ -12,6 +12,7 @@ import { spanishGlossary } from "./es.js";
 import { estonianGlossary } from "./et.js";
 import { frenchGlossary } from "./fr.js";
 import { italianGlossary } from "./it.js";
+import { dutchGlossary } from "./nl.js";
 import { klingonGlossary } from "./tlh.js";
 
 export * from "./terms.js";
@@ -24,7 +25,7 @@ export * from "./schema.js";
  */
 export const glossaries: GlossaryRegistry = {
   de: germanGlossary, et: estonianGlossary, tlh: klingonGlossary,
-  fr: frenchGlossary, es: spanishGlossary, it: italianGlossary,
+  fr: frenchGlossary, es: spanishGlossary, it: italianGlossary, nl: dutchGlossary,
 };
 
 /**

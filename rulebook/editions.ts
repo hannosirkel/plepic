@@ -6,6 +6,7 @@ import { es } from "./text/es/index.js";
 import { et } from "./text/et/index.js";
 import { fr } from "./text/fr/index.js";
 import { it } from "./text/it/index.js";
+import { dutchBoxes, nl } from "./text/nl/index.js";
 import type { RulebookText } from "./text/schema.js";
 import { tlh } from "./text/tlh/index.js";
 
@@ -28,6 +29,7 @@ export const editions: Readonly<Record<string, Edition>> = {
   fr: { tag: "fr", title: "Lunar Base livret de règles", text: fr },
   es: { tag: "es", title: "Lunar Base libro de reglas", text: es },
   it: { tag: "it", title: "Lunar Base regolamento", text: it },
+  nl: { tag: "nl", title: "Lunar Base spelregels", text: nl, boxes: dutchBoxes },
 };
 
 /**

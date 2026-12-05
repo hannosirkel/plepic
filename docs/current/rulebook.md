@@ -1,18 +1,18 @@
 # Rulebook PDFs
 
-The Lunar Base rulebook is published as seven PDFs: one for each of the four
-editions of the site, and one for each of three rulebook-only languages
-(French, Spanish and Italian). The English one is the file as printed. The
-other six are built from it in this repository: translated text set over the
+The Lunar Base rulebook is published as eight PDFs: one for each of the four
+editions of the site, and one for each of four rulebook-only languages
+(French, Spanish, Italian and Dutch). The English one is the file as printed. The
+other seven are built from it in this repository: translated text set over the
 English artwork. The decision is in
 [0002](../decisions/0002-translated-rulebook-pdf.md); why French, Spanish and
 Italian are rulebook languages and not editions is in
 [0003](../decisions/0003-rulebook-languages-beyond-editions.md).
 
-`fr`, `es` and `it` are rulebook languages, not site editions. The site has no
-route, prefix, selector entry or `hreflang` for them; `Locale` is unchanged.
+`fr`, `es`, `it` and `nl` are rulebook languages. The four site editions
+use their own locale registry.
 `RulebookLanguage` in `content/rulebook-documents.ts` (the site locales plus
-`fr`, `es`, `it`) keys the registry, and every edition's rulebook page links
+`fr`, `es`, `it`, `nl`) keys the registry, and every edition's rulebook page links
 every language that has a PDF.
 
 [`rulebook/README.md`](../../rulebook/README.md) is the working reference for
@@ -29,11 +29,12 @@ the build. This document says what exists and why.
 | `fr` | `lunar-base-rulebook-fr.pdf` | 9.4 MB | `npm run rulebook:build -- fr` |
 | `es` | `lunar-base-rulebook-es.pdf` | 9.4 MB | `npm run rulebook:build -- es` |
 | `it` | `lunar-base-rulebook-it.pdf` | 9.4 MB | `npm run rulebook:build -- it` |
+| `nl` | `lunar-base-rulebook-nl.pdf` | 9.3 MB | `npm run rulebook:build -- nl` |
 
 Each has 25 sheets. A built PDF holds real text: selectable, searchable and
 tagged, with headings and lists marked up and the document language set.
 
-`content/rulebook-documents.ts` registers the seven files with their size and
+`content/rulebook-documents.ts` registers the eight files with their size and
 sheet count. The rulebook page of each edition links that edition's file and
 states its size, and lists the other languages below it. `content/rulebook-documents.test.ts` fails when an edition
 has no entry, or when an entry differs from the committed file.
@@ -136,7 +137,7 @@ non-zero. There are two remedies:
 | Remedy | Where | Use it when |
 | --- | --- | --- |
 | Shorten the text | `rulebook/text/<locale>/` | The sheet has no room around the frame. The rule the text states must stay the same |
-| Grow the frame's box | The edition's entry in `editionBoxes`, `rulebook/layout/overrides.ts` | The sheet is empty beside or under the frame |
+| Grow the frame's box | Dutch uses `dutchBoxes` in `rulebook/text/nl/index.ts`. Earlier editions use `editionBoxes` in `rulebook/layout/overrides.ts` | The sheet is empty beside or under the frame |
 
 ## The layout check
 
