@@ -1,29 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { editions } from "../editions.js";
 import { reviewedSheets } from "../layout/overrides.js";
-import { de } from "./de/index.js";
 import { en } from "./en.js";
-import { es } from "./es/index.js";
-import { et } from "./et/index.js";
-import { fr } from "./fr/index.js";
-import { it as italian } from "./it/index.js";
-import { nl } from "./nl/index.js";
-import { parseMarkup, plainText, type FrameId, type RulebookText } from "./schema.js";
-import { tlh } from "./tlh/index.js";
+import { parseMarkup, plainText, type FrameId } from "./schema.js";
 
-/**
- * Every translated edition, read beside the English text frame by frame.
- * `sheets` is how far the edition has got: it holds every frame of its
- * first `sheets` sheets and no frame of a later one.
- */
-const translations: Readonly<Record<string, { text: Partial<RulebookText>; sheets: number }>> = {
-  de: { text: de, sheets: 25 },
-  et: { text: et, sheets: 25 },
-  tlh: { text: tlh, sheets: 25 },
-  fr: { text: fr, sheets: 25 },
-  es: { text: es, sheets: 25 },
-  it: { text: italian, sheets: 25 },
-  nl: { text: nl, sheets: 25 },
-};
+const translations = Object.entries(editions).filter(([locale]) => locale !== "en");
 
 /**
  * The frames whose digits differ from the English frame's, and why. An
@@ -47,8 +28,8 @@ const boldStretches = (source: string) => parseMarkup(source).reduce((count, blo
   return count + runs.filter((run, index) => run.bold && !runs[index - 1]?.bold).length;
 }, 0);
 
-describe.each(Object.entries(translations))("translated rulebook text: %s", (locale, { text, sheets }) => {
-  const frames = reviewedSheets.slice(0, sheets).flatMap((sheet) => sheet.frames.map((frame) => frame.id));
+describe.each(translations)("translated rulebook text: %s", (locale, { text }) => {
+  const frames = reviewedSheets.flatMap((sheet) => sheet.frames.map((frame) => frame.id));
   const translated = (id: FrameId) => text[id] ?? "";
 
   it("has a string for every frame of its sheets, in reading order, and for no other frame", () => {
