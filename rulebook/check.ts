@@ -449,7 +449,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === fileURLToPath(new URL(
   const { work, pdf } = editionPaths(root, locale);
   try { await access(pdf); }
   catch { throw new Error(`${pdf} is missing; run npm run rulebook:build -- ${locale} first`); }
-  const results = await checkEdition({ root, locale, edition, sheets: editionSheets(locale), pdf, work });
+  const results = await checkEdition({ root, locale, edition, sheets: editionSheets(locale, undefined, edition.boxes), pdf, work });
   for (const result of results) {
     console.log(`${result.failures.length === 0 ? "ok  " : "FAIL"} ${result.name}: ${result.summary}`);
     for (const failure of result.failures) console.log(`       ${failure}`);
