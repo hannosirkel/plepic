@@ -22,8 +22,8 @@
 # reads. `src/config/runtime.ts` re-reads all of it from `process.env` at
 # start-up, from the Secrets the `deploys` manifests project.
 
-# node:26.14.0-trixie-slim
-FROM node:26.14.0-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS build
+# node:26.15.0-trixie-slim
+FROM node:26.15.0-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS build
 
 WORKDIR /src
 
@@ -92,8 +92,8 @@ RUN NODE_ENV=production \
 # development half omitted. It is installed in its own stage so that no
 # compiler, no `@swc`, no `typescript` and no build cache reaches the image
 # that ships.
-# node:26.14.0-trixie-slim
-FROM node:26.14.0-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS runtime-dependencies
+# node:26.15.0-trixie-slim
+FROM node:26.15.0-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS runtime-dependencies
 
 WORKDIR /src
 
@@ -193,8 +193,8 @@ RUN find . -depth \( -name esbuild -o -name '@esbuild' \) -exec rm -rf {} + \
   && test -z "$(find . -type f \( -perm -u+x -o -size +1M \) \
        -exec grep -la 'Go buildinf:' {} + 2>/dev/null)"
 
-# node:26.14.0-trixie-slim
-FROM node:26.14.0-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS runtime
+# node:26.15.0-trixie-slim
+FROM node:26.15.0-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS runtime
 
 # `org.opencontainers.image.source` is deliberately **not** here, and it is
 # not omitted either: `release.yml` and `deploy-test.yml` each pass it to both
@@ -248,7 +248,7 @@ ENV NODE_PATH=/app/node_modules
 # can touch it. The Node 24 base images shipped npm 11.16.0 with `tar` 7.5.15,
 # which is why this instruction exists.
 #
-# 11.21.3 is the newest npm 11 and the version the Node 26.14 base image ships,
+# 11.21.3 is the newest npm 11 and the version the Node 26.15 base image ships,
 # with `tar` 7.5.22; the install is a no-op today. It stays so that the npm the
 # image runs is named here rather than inherited: a base image update cannot
 # change the package manager under `npm run` without this line changing too,

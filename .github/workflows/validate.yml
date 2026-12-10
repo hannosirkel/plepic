@@ -49,8 +49,8 @@ jobs:
           --health-timeout 5s
           --health-retries 20
       redis:
-        # redis:8.12.1-trixie
-        image: redis:8.12.1-trixie@sha256:46b0f7e807a9ad5c90682d452f06ca4e93369c3eb24d52afd8642dcb0b8d0b01
+        # redis:8.12.2-trixie
+        image: redis:8.12.2-trixie@sha256:ff2d5c1a874e9405c678240a9ba675906e78947d50cd564d34bcf6ba4c6125da
         ports:
           - 6379:6379
         options: >-
@@ -144,9 +144,9 @@ jobs:
   playwright:
     runs-on: ubuntu-26.04
     container:
-      # Playwright 1.65.2, Noble amd64; screenshot baselines must be produced
+      # Playwright 1.66.0, Noble amd64; screenshot baselines must be produced
       # by this exact immutable image (also documented in README.md).
-      image: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:3f936b2fe433744e8e63bb238a2659b9eb1fdd201d7aa65e4c43f2a84726f97c
+      image: mcr.microsoft.com/playwright:v1.66.0-noble@sha256:53d5d5e3cd8179ce4918b00797931f5bc2c4ea4963349bef423e6d43628308e9
     steps:
       - name: Check out repository
         # actions/checkout v7.0.1

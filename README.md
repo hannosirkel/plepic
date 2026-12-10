@@ -1674,7 +1674,7 @@ be removed and is upgraded instead. corepack and yarn are not the entrypoint
 and nothing invokes them, so they go from this image too. The two images keep
 different sets only where their commands differ; everything neither one runs is
 gone from both. npm is pinned to exactly 11.21.3, the newest npm 11 and the
-version the Node 26.14 base image ships, whose vendored `tar` is 7.5.22. On
+version the Node 26.15 base image ships, whose vendored `tar` is 7.5.22. On
 the Node 24 base images the pin was what cleared the finding, because no Node
 24 release shipped a fixed npm; on Node 26 it is a no-op install that keeps the
 npm under `npm run` named in the Dockerfile instead of inherited from whatever
@@ -2070,7 +2070,7 @@ the list and this sentence as the reason it is that long.
 CI runs it in this exact immutable image:
 
 ```text
-mcr.microsoft.com/playwright:v1.65.2-noble@sha256:3f936b2fe433744e8e63bb238a2659b9eb1fdd201d7aa65e4c43f2a84726f97c
+mcr.microsoft.com/playwright:v1.66.0-noble@sha256:53d5d5e3cd8179ce4918b00797931f5bc2c4ea4963349bef423e6d43628308e9
 ```
 
 Never create or refresh snapshot files from a bare workstation: browser fonts
@@ -2081,7 +2081,7 @@ repository root:
 ```bash
 docker run --rm --init --ipc=host --network host --user "$(id -u):$(id -g)" \
   -v "$PWD:/w" -w /w \
-  mcr.microsoft.com/playwright:v1.65.2-noble@sha256:3f936b2fe433744e8e63bb238a2659b9eb1fdd201d7aa65e4c43f2a84726f97c \
+  mcr.microsoft.com/playwright:v1.66.0-noble@sha256:53d5d5e3cd8179ce4918b00797931f5bc2c4ea4963349bef423e6d43628308e9 \
   sh -lc 'npm ci && npm -w storefront exec -- playwright test --update-snapshots'
 ```
 
