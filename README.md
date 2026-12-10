@@ -1674,7 +1674,7 @@ be removed and is upgraded instead. corepack and yarn are not the entrypoint
 and nothing invokes them, so they go from this image too. The two images keep
 different sets only where their commands differ; everything neither one runs is
 gone from both. npm is pinned to exactly 11.21.3, the newest npm 11 and the
-version the Node 26.14 base image ships, whose vendored `tar` is 7.5.22. On
+version the Node 26.15 base image ships, whose vendored `tar` is 7.5.22. On
 the Node 24 base images the pin was what cleared the finding, because no Node
 24 release shipped a fixed npm; on Node 26 it is a no-op install that keeps the
 npm under `npm run` named in the Dockerfile instead of inherited from whatever
