@@ -21,8 +21,8 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",
-    "@fontsource/josefin-sans": "^5.3.0",
-    "@types/node": "^26.6.11",
+    "@fontsource/josefin-sans": "^5.3.1",
+    "@types/node": "^26.6.12",
     "lato-font": "^3.0.0",
     "pdfjs-dist": "^6.5.438",
     "tsx": "^4.23.15",
