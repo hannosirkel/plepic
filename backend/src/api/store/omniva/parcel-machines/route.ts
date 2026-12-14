@@ -27,10 +27,11 @@ import { omnivaRedisCache } from "../../../../modules/omniva/redis-cache.js";
  * list for -- which would look, from the storefront, exactly like a real
  * country that simply has no machines nearby.
  *
- * The cache handed to `OmnivaLocations` here is deliberately **not**
- * `req.scope.resolve(Modules.CACHE)`. That resolves to Medusa's in-memory
- * cache module in this deployment (`redis-cache.ts`'s docstring is the full
- * record of why), which would let every replica of this backend cache a
+ * The cache handed to `OmnivaLocations` here is deliberately **not** one
+ * resolved from the Medusa container. Since Medusa 2.24 `Modules.CACHE` is
+ * not registered here at all, and `Modules.CACHING` runs its in-memory
+ * provider (`redis-cache.ts`'s docstring is the full record of why), which
+ * would let every replica of this backend cache a
  * different "current" list -- exactly the disagreement `OmnivaLocations`'s
  * one-reader guarantee exists to prevent. `omnivaRedisCache()` is the
  * process-wide, Redis-backed `ICacheService` this deployment's replicas can

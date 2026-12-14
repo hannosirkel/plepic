@@ -328,9 +328,17 @@ describe("the modules the backend registers for Redis", () => {
    * in-process defaults whose per-process copy is merely stale rather than
    * wrong, and a Redis cache is not part of this change; this pins the choice
    * so adding one is a decision rather than a drift.
+   *
+   * Since Medusa 2.24 `defineConfig` registers the Caching Module
+   * (`Modules.CACHING`) with no provider, which runs its in-memory provider,
+   * and no longer registers the deprecated Cache Module (`Modules.CACHE`) at
+   * all. The Auth Module keeps MFA challenges and OAuth state in it.
    */
   it("leaves the cache in memory, on purpose", () => {
-    expect(config.modules[Modules.CACHE]?.resolve).toBe("@medusajs/medusa/cache-inmemory");
+    const caching = config.modules[Modules.CACHING];
+    expect(caching?.resolve).toBe("@medusajs/medusa/caching");
+    expect(caching?.options?.providers).toBeUndefined();
+    expect(config.modules[Modules.CACHE]).toBeUndefined();
   });
 });
 
