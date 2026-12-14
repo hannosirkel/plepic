@@ -50,7 +50,7 @@ jobs:
           --health-retries 20
       redis:
         # redis:8.12.2-trixie
-        image: redis:8.12.2-trixie@sha256:ff2d5c1a874e9405c678240a9ba675906e78947d50cd564d34bcf6ba4c6125da
+        image: redis:8.12.2-trixie@sha256:e490f9a6ba3361161b216cfd6f2fc4126c6e41d63b4c3611fb36dd3f14757030
         ports:
           - 6379:6379
         options: >-
@@ -59,8 +59,8 @@ jobs:
           --health-timeout 5s
           --health-retries 20
       smtp:
-        # axllent/mailpit:v1.34.1
-        image: axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d
+        # axllent/mailpit:v1.35.1
+        image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
         env:
           MP_SMTP_BIND_ADDR: 0.0.0.0:587
           MP_UI_BIND_ADDR: 0.0.0.0:8025
