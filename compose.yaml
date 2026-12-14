@@ -60,7 +60,7 @@ services:
 
   redis:
     # redis:8.12.2-trixie
-    image: redis:8.12.2-trixie@sha256:ff2d5c1a874e9405c678240a9ba675906e78947d50cd564d34bcf6ba4c6125da
+    image: redis:8.12.2-trixie@sha256:e490f9a6ba3361161b216cfd6f2fc4126c6e41d63b4c3611fb36dd3f14757030
     # Authenticated, and AOF-persistent, because that is how the cluster runs
     # it. Redis carries the newsletter rate-limit counter, the session store,
     # and — since the backend and `plepic-worker` have to be one system rather
@@ -106,7 +106,7 @@ services:
 
   smtp:
     # axllent/mailpit:v1.34.1
-    image: axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d
+    image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
     # Bound to 587 rather than Mailpit's default 1025 because the backend
     # refuses any other submission port — see `SMTP_PORT must be exactly 587`
     # in `backend/src/config/runtime.ts`. Read what it caught at
