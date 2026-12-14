@@ -11,13 +11,15 @@
  *    bus, the workflow engine, locking -- and the cache module is not among
  *    them; `redis-preflight.ts`'s own docstring is the record of exactly how
  *    deliberate that four-not-five split is.
- * 2. Medusa's own module resolution installs the in-memory cache module by
- *    default outside Medusa Cloud, regardless of what `projectConfig` names,
- *    unless a `cache-redis` module is explicitly registered.
+ * 2. Since Medusa 2.24, `defineConfig` no longer registers the deprecated
+ *    Cache Module at all: outside Medusa Cloud it registers the Caching
+ *    Module (`Modules.CACHING`) with its in-memory provider instead, so
+ *    `Modules.CACHE` resolves to nothing unless a `cache-redis` module is
+ *    explicitly registered, and `Modules.CACHING` is per-process.
  * 3. `@medusajs/cache-redis` is not a dependency this workspace declares --
  *    only `@medusajs/caching`'s bundled in-memory provider is on disk.
  *
- * With replicas at 1 today, an in-memory `Modules.CACHE` merely means every
+ * With replicas at 1 today, a per-process Medusa cache would merely mean every
  * process re-fetches independently, which is wasteful but not wrong: there is
  * only one process to disagree with itself. It stops being merely wasteful the
  * day replicas go above 1 -- two processes could then cache two different

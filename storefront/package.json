@@ -18,7 +18,7 @@
     "test:unit:watch": "vitest"
   },
   "dependencies": {
-    "@medusajs/js-sdk": "2.23.2",
+    "@medusajs/js-sdk": "2.24.0",
     "@stripe/react-stripe-js": "8.0.0",
     "@stripe/stripe-js": "10.5.0",
     "next": "16.5.1",
@@ -29,7 +29,7 @@
   "devDependencies": {
     "@playwright/test": "1.66.0",
     "@types/node": "^26.6.12",
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@typescript/typescript6": "^6.0.2",
     "stripe": "23.3.0",
