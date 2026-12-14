@@ -105,7 +105,7 @@ services:
       retries: 20
 
   smtp:
-    # axllent/mailpit:v1.34.1
+    # axllent/mailpit:v1.35.1
     image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
     # Bound to 587 rather than Mailpit's default 1025 because the backend
     # refuses any other submission port — see `SMTP_PORT must be exactly 587`
