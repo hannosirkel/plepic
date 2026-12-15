@@ -15,7 +15,7 @@ const redisUrl = redisConnectionUrl(runtime.redis);
 const redisOptions = redisConnectionOptions(runtime.redis);
 
 /**
- * **Four Redis wirings, because they are four separate things.**
+ * **Five Redis wirings, because they are five separate things.**
  *
  * The backend and `plepic-worker` run the same image against the same Redis and
  * are supposed to be two halves of one system. They were not: with no Redis
@@ -52,13 +52,22 @@ const redisOptions = redisConnectionOptions(runtime.redis);
  *    below, so the promotion does not depend on which rule fires; `is_default`
  *    is written anyway, because it is the half that survives a second provider
  *    being added.
+ * 5. **Caching.** Since Medusa 2.24 the Auth Module keeps MFA challenges, MFA
+ *    rate-limit counters and OAuth `state` in the Caching Module. Its built-in
+ *    provider is a per-process map, so a second backend replica, or a restart
+ *    between an OAuth redirect and its callback, loses them. Like locking, it
+ *    is the `caching` module with a `caching-redis` provider; declaring any
+ *    provider switches the in-memory one off, and `is_default` is written for
+ *    the same reason. Its keys carry the provider's own `mc:` prefix, beside
+ *    the event bus's and workflow engine's in the same Redis.
  *
- * **Do not read these four as a reachability check.** What is fail-closed here
+ * **Do not read these five as a reachability check.** What is fail-closed here
  * is naming a Redis, in `readBackendRuntimeConfig`; nothing in this file dials
  * one, and the loaders below report success when they have not connected —
  * against a closed port `event-bus-redis` logs *"Connection to Redis …
  * established"*, `workflow-engine-redis` logs it twice, `locking-redis` logs an
- * error, and none of them throws. Reachability is checked one step earlier
+ * error, `caching-redis` warns that it will "continue with lazy connection",
+ * and none of them throws. Reachability is checked one step earlier
  * instead: `src/config/redis-preflight.ts` authenticates and sends a `PING`
  * before any of this is loaded, in all four of the image's roles, so a Redis
  * that cannot be reached refuses the workload rather than letting these loaders
@@ -68,8 +77,9 @@ const redisOptions = redisConnectionOptions(runtime.redis);
  *
  * The keys these declarations land on are Medusa's, not ours:
  * `REVERSED_MODULE_PACKAGE_NAMES` maps each package name back onto
- * `Modules.EVENT_BUS`, `Modules.WORKFLOW_ENGINE` and `Modules.LOCKING`, which is
- * why they *replace* the defaults instead of being added beside them.
+ * `Modules.EVENT_BUS`, `Modules.WORKFLOW_ENGINE`, `Modules.LOCKING` and
+ * `Modules.CACHING`, which is why they *replace* the defaults instead of being
+ * added beside them.
  * `tests/redis-modules.test.ts` runs each loader against these exact objects
  * and reads the connection it built, so a Medusa upgrade that moves an option
  * turns that suite red rather than leaving a worker that shares no queue.
@@ -94,6 +104,20 @@ const redisLockingModule = {
       {
         resolve: "@medusajs/medusa/locking-redis",
         id: "locking-redis",
+        is_default: true,
+        options: { redisUrl, redisOptions },
+      },
+    ],
+  },
+} as const;
+
+const redisCachingModule = {
+  resolve: "@medusajs/medusa/caching",
+  options: {
+    providers: [
+      {
+        resolve: "@medusajs/medusa/caching-redis",
+        id: "caching-redis",
         is_default: true,
         options: { redisUrl, redisOptions },
       },
@@ -169,6 +193,7 @@ module.exports = defineConfig({
     redisEventBusModule,
     redisWorkflowEngineModule,
     redisLockingModule,
+    redisCachingModule,
     /**
      * **Both entries are required.** `defineConfig` supplies
      * `@medusajs/medusa/fulfillment-manual` by default only while no

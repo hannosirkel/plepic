@@ -710,9 +710,10 @@ The Plepic Games storefront and Medusa backend monorepo.
   is still unused when the storefront ships, returning it to Next's own
   optional resolution is a one-line change.
 - `backend/` — pinned Medusa v2 backend with PostgreSQL/Redis runtime seams.
-  `medusa-config.ts` registers the Redis event bus, the Redis workflow engine
-  and the Redis locking provider, and `REDIS_HOST`, `REDIS_PORT` and
-  `REDIS_PASSWORD` are read fail-closed at start. Without them Medusa installs
+  `medusa-config.ts` registers the Redis event bus, the Redis workflow engine,
+  the Redis locking provider and the Redis caching provider (where Medusa
+  2.24's Auth Module keeps MFA challenges and OAuth state), and `REDIS_HOST`,
+  `REDIS_PORT` and `REDIS_PASSWORD` are read fail-closed at start. Without them Medusa installs
   its in-process defaults in every workload and `plepic-worker` shares no queue
   with the API that enqueues to it — with no failing probe and no failing
   checkout, because the API runs its own subscribers in the default `shared`
@@ -1019,7 +1020,7 @@ all-links flag absent from the whole `predeploy` chain.
 `src/config/runtime.ts` refuses to build a configuration whose `REDIS_HOST`,
 `REDIS_PORT` or `REDIS_PASSWORD` is missing. That is a check on the *manifest*
 and not on the server: nothing in the configuration dials anything, and **the
-three module loaders report success when they have not connected.** Against a
+four module loaders report success when they have not connected.** Against a
 closed port:
 
 | Loader | What it does |
@@ -1027,10 +1028,11 @@ closed port:
 | `event-bus-redis` | logs `Connection to Redis in module 'event-bus-redis' established` |
 | `workflow-engine-redis` | logs the equivalent **twice**, for the module and its PubSub pair |
 | `locking-redis` | logs an error |
+| `caching-redis` | warns `Redis cache connection test failed: … but continuing with lazy connection` |
 
-None of the three throws, and two of them state the opposite of what happened.
-Only `locking-redis` complains, so a log read for *"established"* lines confirms
-nothing at all — which is the trap this note exists to close.
+None of the four throws, and two of them state the opposite of what happened.
+Only `locking-redis` and `caching-redis` complain, so a log read for
+*"established"* lines confirms nothing at all — which is the trap this note exists to close.
 
 So all four of this image's roles ping Redis before they start Medusa.
 `npm run redis:preflight` runs `src/config/redis-preflight.js`, which
