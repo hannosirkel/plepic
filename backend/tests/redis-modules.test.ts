@@ -151,6 +151,16 @@ async function runModuleLoaders(
     disconnect(): void {
       // Nothing to close: the stub holds no connection.
     }
+
+    // `caching-redis`'s loader subscribes to connection events and sends one
+    // `PING` before registering its client.
+    on(): this {
+      return this;
+    }
+
+    ping(): Promise<string> {
+      return Promise.resolve("PONG");
+    }
   }
 
   const shimPath = require_.resolve(redisPackage);
@@ -324,20 +334,31 @@ describe("the modules the backend registers for Redis", () => {
   });
 
   /**
-   * The cache is deliberately left in memory. It is the one of Medusa's four
-   * in-process defaults whose per-process copy is merely stale rather than
-   * wrong, and a Redis cache is not part of this change; this pins the choice
-   * so adding one is a decision rather than a drift.
+   * The Caching Module is the fifth in-process default, and since Medusa 2.24
+   * it is not merely a performance cache: the Auth Module keeps MFA challenges,
+   * MFA rate-limit counters and OAuth `state` in it. In memory, each of those
+   * lives in the one process that wrote it, so a second backend replica, or a
+   * restart between a redirect and its callback, loses them.
    *
-   * Since Medusa 2.24 `defineConfig` registers the Caching Module
-   * (`Modules.CACHING`) with no provider, which runs its in-memory provider,
-   * and no longer registers the deprecated Cache Module (`Modules.CACHE`) at
-   * all. The Auth Module keeps MFA challenges and OAuth state in it.
+   * `defineConfig` registers `@medusajs/medusa/caching` with no provider, which
+   * runs its built-in in-memory provider. Declaring a provider turns that off
+   * (`in_memory.enable` defaults to "no providers configured"), so the Redis
+   * provider is the only one, and `is_default` keeps it the default the day a
+   * second is added. The deprecated Cache Module (`Modules.CACHE`) stays
+   * unregistered, as Medusa 2.24 leaves it.
    */
-  it("leaves the cache in memory, on purpose", () => {
+  it("registers the Redis caching provider as the Caching Module's only provider and its default", () => {
     const caching = config.modules[Modules.CACHING];
     expect(caching?.resolve).toBe("@medusajs/medusa/caching");
-    expect(caching?.options?.providers).toBeUndefined();
+
+    const providers = caching?.options?.providers as
+      | { resolve?: string; id?: string; is_default?: boolean }[]
+      | undefined;
+    expect(providers).toHaveLength(1);
+    expect(providers?.[0]?.resolve).toBe("@medusajs/medusa/caching-redis");
+    expect(providers?.[0]?.is_default).toBe(true);
+    expect(providers?.[0]?.id).toBe("caching-redis");
+    expect(caching?.options?.in_memory).toBeUndefined();
     expect(config.modules[Modules.CACHE]).toBeUndefined();
   });
 });
@@ -428,6 +449,53 @@ describe("the connections Medusa's own loaders build from this configuration", (
 
     expect(container.resolve(LockingDefaultProvider)).toBe(providers[0]?.id);
     expect(container.resolve(LockingDefaultProvider)).toBe("locking-redis");
+  });
+  it("gives the caching provider a connection to the configured Redis, authenticated", async () => {
+    const providers = config.modules[Modules.CACHING]?.options?.providers as {
+      options?: Record<string, unknown>;
+    }[];
+
+    const constructions = await runModuleLoaders("@medusajs/medusa/caching-redis", {
+      container: loaderContainer(),
+      logger: undefined,
+      options: providers[0]?.options,
+    });
+
+    expect(constructions).toHaveLength(1);
+    for (const { url, options } of constructions) {
+      expect(url).toBe(EXPECTED_URL);
+      expect(options.password).toBe(EXPECTED_PASSWORD);
+    }
+  });
+
+  /**
+   * As with locking: the provider connecting is not the provider being used.
+   * `@medusajs/caching`'s provider loader registers the in-memory provider
+   * only while no provider is declared, and makes a declared one the default
+   * when it is `is_default` or alone. Auth resolves whatever
+   * `CachingDefaultProvider` names, so that is what is read back.
+   */
+  it("makes that provider the Caching Module's default and leaves no in-memory provider, by running the module's loader", async () => {
+    const caching = config.modules[Modules.CACHING];
+    const container = loaderContainer();
+
+    await withImageModulePaths(() =>
+      runModuleLoaders(
+        "@medusajs/medusa/caching",
+        { container, logger: undefined, options: caching?.options },
+        { worker_mode: "shared" },
+        "@medusajs/medusa/caching-redis",
+      ),
+    );
+
+    const { CachingDefaultProvider, CachingProviderRegistrationPrefix } = require_(
+      "@medusajs/caching/dist/types",
+    ) as { CachingDefaultProvider: string; CachingProviderRegistrationPrefix: string };
+
+    expect(container.resolve(CachingDefaultProvider)).toBe("caching-redis");
+    expect(container.hasRegistration(`${CachingProviderRegistrationPrefix}cache-memory`)).toBe(
+      false,
+    );
   });
 });
 
