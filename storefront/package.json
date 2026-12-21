@@ -21,7 +21,7 @@
     "@medusajs/js-sdk": "2.24.0",
     "@stripe/react-stripe-js": "8.0.0",
     "@stripe/stripe-js": "10.5.0",
-    "next": "16.5.1",
+    "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "sharp": "^0.35.6"
