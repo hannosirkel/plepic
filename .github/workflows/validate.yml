@@ -36,7 +36,7 @@ jobs:
     services:
       postgresql:
         # postgres:19.0-bookworm
-        image: postgres:19.0-bookworm@sha256:f8b826440669ad283328d2ac8326682539eddd91867904ad5abf4ec19269d241
+        image: postgres:19.0-bookworm@sha256:4883da92f5782327992f60b6ce96c4f20040c73bad8486cf8c40f9ed4c0b578b
         env:
           POSTGRES_USER: plepic
           POSTGRES_DB: plepic
@@ -50,7 +50,7 @@ jobs:
           --health-retries 20
       redis:
         # redis:8.12.2-trixie
-        image: redis:8.12.2-trixie@sha256:e490f9a6ba3361161b216cfd6f2fc4126c6e41d63b4c3611fb36dd3f14757030
+        image: redis:8.12.2-trixie@sha256:1a83f8503a70bf0197c8a1dbf96a12ade5954714e9170955cc6e9159431b7a71
         ports:
           - 6379:6379
         options: >-
@@ -116,7 +116,7 @@ jobs:
         # actions/setup-node v7.2.0
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
-          node-version: "26.15.0"
+          node-version: "26.15.1"
 
       - name: Install locked dependencies
         run: npm ci
@@ -146,7 +146,7 @@ jobs:
     container:
       # Playwright 1.66.0, Noble amd64; screenshot baselines must be produced
       # by this exact immutable image (also documented in README.md).
-      image: mcr.microsoft.com/playwright:v1.66.0-noble@sha256:53d5d5e3cd8179ce4918b00797931f5bc2c4ea4963349bef423e6d43628308e9
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e4815b5ff11cda4a541946976a4d75be8ad3aa034198628327e1e251067d79e
     steps:
       - name: Check out repository
         # actions/checkout v7.0.1
@@ -160,7 +160,7 @@ jobs:
         # actions/setup-node v7.2.0
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
-          node-version: "26.15.0"
+          node-version: "26.15.1"
 
       - name: Install locked dependencies
         run: npm ci
@@ -232,7 +232,7 @@ jobs:
         # actions/setup-node v7.2.0
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
-          node-version: "26.15.0"
+          node-version: "26.15.1"
 
       - name: Install locked dependencies
         run: npm ci
