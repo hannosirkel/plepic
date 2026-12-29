@@ -1,28 +1,16 @@
-import { access, mkdtemp, readFile, readdir } from "node:fs/promises";
+import { once } from "node:events";
+import { access, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-import { LocalFileService } from "@medusajs/file-local";
+import { Modules } from "@medusajs/framework/utils";
 import { describe, expect, it } from "vitest";
 
+import { GET } from "../src/api/admin/exports/[id]/route.js";
 import { mediaRootForBaseDir } from "../src/config/runtime.js";
-
-/**
- * The file provider, exercised rather than inspected.
- *
- * The backend used to register `@medusajs/medusa/file-local` with
- * `backend_url: "/static"`, and the provider does `new URL(this.backendUrl_)`
- * on every upload and every presigned download — so a relative value is not a
- * neat way to avoid baking a hostname into the image, it is a `TypeError` on
- * every Admin upload. A configuration object that type checks proves nothing
- * about that; only running the provider does.
- *
- * The import does not use the provider at all — it writes with `fs` and
- * computes `/static/<file>` URLs itself — so the override was dead
- * configuration that was also broken, and the fix is to stop overriding. What
- * remains to be proved is that the default the framework registers works, and
- * that it writes where the import writes and where the framework serves.
- */
+import { PlepicFileService } from "../src/modules/files/index.js";
 
 const requiredEnvironment: Record<string, string> = {
   DATABASE_URL: "postgres://app:password@database:5432/medusa",
@@ -101,61 +89,95 @@ async function registeredFileProvider(): Promise<ProviderDeclaration> {
 }
 
 describe("the file provider the backend registers", () => {
-  it("uploads and hands back a URL a browser could resolve", async () => {
+  it("serves public uploads and keeps private exports behind the owner's Admin session", async () => {
     const provider = await registeredFileProvider();
-    expect(provider.resolve).toBe("@medusajs/medusa/file-local");
+    expect(provider.resolve).toBe("./src/modules/files");
 
-    // The provider reads `process.cwd()` at construction for its defaults, so
-    // the upload lands in a temporary tree rather than in the checkout.
     const root = await mkdtemp(join(tmpdir(), "plepic-file-provider-"));
     const previousCwd = process.cwd();
+    const media = mediaRootForBaseDir(root);
+    const loaderPath = await frameworkExpressLoader();
+    const require_ = createRequire(loaderPath);
+    const app = require_("express")();
+    require_(loaderPath).serveStaticFiles(app, media);
+    const server = createServer(app);
     process.chdir(root);
     try {
-      const service = new LocalFileService(undefined, provider.options as never);
-      const result = await service.upload({
+      const service = new PlepicFileService();
+      const upload = await service.upload({
         filename: "lunar-base-box.webp",
         mimeType: "image/webp",
-        content: Buffer.from("synthetic-box-image-bytes", "utf8").toString("base64"),
+        content: Buffer.from("box").toString("base64"),
         access: "public",
       });
+      expect(upload.url).toBe(`/static/${upload.key}`);
+      expect(await readFile(join(media, upload.key), "utf8")).toBe("box");
 
-      expect(() => new URL(result.url)).not.toThrow();
-      expect(new URL(result.url).pathname).toContain("lunar-base-box.webp");
+      const legacy = "private-123-456-order-exports.csv";
+      await writeFile(join(media, legacy), "old data");
+      await writeFile(join(media, "private-123-cover.webp"), "cover");
+      PlepicFileService.validateOptions();
+      PlepicFileService.validateOptions();
+      expect(await readFile(join(media, ".private", legacy), "utf8")).toBe("old data");
 
-      const written = await readdir(mediaRootForBaseDir(root));
-      expect(written).toHaveLength(1);
-      expect(written[0]).toContain("lunar-base-box.webp");
+      const stream = await service.getUploadStream({
+        filename: "123-order-exports.csv",
+        mimeType: "text/csv",
+      });
+      stream.writeStream.end("id\n1\n");
+      const { key, url } = await stream.promise;
+      expect(url).toBe(`/admin/exports/${key}`);
+      expect(stream.url).toBe(url);
+      expect(await service.getPresignedDownloadUrl({ fileKey: key })).toBe(url);
+      expect(await readdir(media)).toEqual([".private", upload.key, "private-123-cover.webp"]);
+      expect(() => service.getAsBuffer({ fileKey: `.private/${key}` })).toThrow();
+
+      const services = {
+        [Modules.FILE]: {
+          retrieveFile: (id: string) => service.getPresignedDownloadUrl({ fileKey: id }),
+          getDownloadStream: (id: string) => service.getDownloadStream({ fileKey: id }),
+        },
+        [Modules.NOTIFICATION]: {
+          listNotifications: ({ to }: { to: string }) => {
+            if (to === "other") return [];
+            return [{ data: { file: { url } }, status: to === "owner" ? "success" : "failure" }];
+          },
+        },
+      };
+      app.get("/admin/exports/:id", (req: Parameters<typeof GET>[0], res: Parameters<typeof GET>[1]) => {
+        const actor = req.get("x-test-actor");
+        Object.assign(req, {
+          auth_context: actor && { actor_type: "user", actor_id: actor },
+          scope: { resolve: (name: keyof typeof services) => services[name] },
+        });
+        return GET(req, res);
+      });
+      server.listen(0, "127.0.0.1");
+      await once(server, "listening");
+      const address = server.address();
+      if (!address || typeof address === "string") throw new Error("Missing test address");
+      const origin = `http://127.0.0.1:${address.port}`;
+      expect(await (await fetch(origin + upload.url)).text()).toBe("box");
+      expect(await (await fetch(origin + "/static/private-123-cover.webp")).text()).toBe("cover");
+      for (const path of [legacy, key, `.private/${key}`, `%2eprivate/${key}`]) {
+        expect((await fetch(`${origin}/static/${path}`)).status).toBe(404);
+      }
+
+      const download = (actor: string) => fetch(origin + url, { headers: { "x-test-actor": actor } });
+      expect((await download("")).status).toBe(401);
+      expect((await download("other")).status).toBe(404);
+      expect((await download("failed")).status).toBe(404);
+      const response = await download("owner");
+      expect(response.status).toBe(200);
+      expect(response.headers.get("cache-control")).toBe("private, no-store");
+      expect(response.headers.get("content-disposition")).toBe('attachment; filename="123-order-exports.csv"');
+      expect(await response.text()).toBe("id\n1\n");
+      await service.delete({ fileKey: key });
+      expect((await download("owner")).status).toBe(404);
     } finally {
+      server.close();
       process.chdir(previousCwd);
+      await rm(root, { recursive: true, force: true });
     }
-  });
-
-  it("writes into the same directory the import writes into and the framework serves", async () => {
-    const provider = await registeredFileProvider();
-    const root = await mkdtemp(join(tmpdir(), "plepic-file-provider-"));
-    const previousCwd = process.cwd();
-    process.chdir(root);
-    try {
-      const service = new LocalFileService(undefined, provider.options as never);
-      const uploadDir = (service as unknown as { uploadDir_: string }).uploadDir_;
-      expect(uploadDir).toBe(mediaRootForBaseDir(root));
-    } finally {
-      process.chdir(previousCwd);
-    }
-  });
-
-  /**
-   * The framework fact the derivation rests on. `express-loader` mounts
-   * `express.static(path.join(baseDir, "static"))` at `/static`
-   * unconditionally, and there is no configuration for it — so if a Medusa
-   * upgrade moves that directory, this fails and `mediaRootForBaseDir` is
-   * re-derived rather than silently serving somewhere the import never wrote.
-   */
-  it("serves the derived media root under /static, per the framework's own loader", async () => {
-    const source = await readFile(await frameworkExpressLoader(), "utf8");
-
-    expect(source).toContain('app.use("/static"');
-    expect(source).toContain('path_1.default.join(baseDir, "static")');
-    expect(mediaRootForBaseDir("/app")).toBe("/app/static");
   });
 });

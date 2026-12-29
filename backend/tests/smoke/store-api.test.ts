@@ -306,6 +306,54 @@ beforeAll(async () => {
   regionId = String(region["id"]);
 });
 
+it("delivers a fresh order export only through the authenticated Admin download", async () => {
+  const session = await fetch(new URL("/auth/session", backendUrl), {
+    method: "POST",
+    headers: {
+      authorization: `Bearer ${await adminToken()}`,
+      // The production session cookie is Secure. Simulate the TLS terminator.
+      "x-forwarded-proto": "https",
+    },
+  });
+  expect(session.status).toBe(200);
+  const cookie = session.headers.get("set-cookie")?.split(";")[0];
+  expect(cookie).toBeTruthy();
+  const headers = { cookie: String(cookie), "x-forwarded-proto": "https" };
+
+  // The smoke script runs twice against one database. The prior notification
+  // survives even though the previous test deleted its file.
+  async function latestExport() {
+    const feed = await json("/admin/notifications?channel=feed&limit=1&fields=status,data", { headers });
+    expect(feed.status).toBe(200);
+    const notifications = sequence(record(feed.body, "feed")["notifications"], "notifications");
+    const latest = notifications[0] as { status?: string; data?: { file?: { url?: string } } } | undefined;
+    return latest?.status === "success" ? latest.data?.file?.url ?? "" : "";
+  }
+
+  const previous = await latestExport();
+  const start = await json("/admin/orders/export", { method: "POST", headers });
+  expect(start.status).toBe(202);
+  let link = "";
+  await expect.poll(async () => {
+    link = await latestExport();
+    return link === previous ? "" : link;
+  }, { timeout: 30_000, interval: 500 }).toMatch(/^\/admin\/exports\/private-.*-order-exports\.csv$/);
+
+  const id = link.split("/").pop();
+  const download = new URL(link, backendUrl);
+  expect((await fetch(download)).status).toBe(401);
+  for (const path of [`/static/${id}`, `/static/.private/${id}`]) {
+    expect((await fetch(new URL(path, backendUrl))).status).toBe(404);
+  }
+  const response = await fetch(download, { headers });
+  expect(response.status).toBe(200);
+  expect(response.headers.get("cache-control")).toBe("private, no-store");
+  expect(response.headers.get("content-disposition")).toMatch(/attachment; filename="\d+-order-exports\.csv"/);
+  await response.arrayBuffer();
+  expect((await json(`/admin/uploads/${id}`, { method: "DELETE", headers })).status).toBe(200);
+  expect((await fetch(download, { headers })).status).toBe(404);
+});
+
 describe("the figures this suite expects", () => {
   /*
    * These are not tests of Medusa. They are the reason the numbers below may be

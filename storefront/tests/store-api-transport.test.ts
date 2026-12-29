@@ -23,8 +23,14 @@ import {
  * Disposing of the archive on every exit path is the control that matters.
  */
 describe("the store-api prefix allowlist", () => {
-  it("refuses the import staging directory under the static prefix", () => {
+  it("refuses staging paths and private files", () => {
     for (const pathname of [
+      "/store-api/static/.private/private-123-order-exports.csv",
+      "/store-api/static/%2Eprivate/export.csv",
+      "/store-api/static/private-123-order-exports.csv",
+      "/store-api/static/PRIVATE%2D123-order-exports.csv",
+      "/store-api/static/private-123-chunk.json",
+      "/store-api/admin/exports/private-123-order-exports.csv",
       "/store-api/static/import",
       "/store-api/static/import/catalogue.tar.gz",
       "/store-api/static/import/media/lunar-base-box.webp",
@@ -36,6 +42,9 @@ describe("the store-api prefix allowlist", () => {
   });
 
   it("still forwards product media and the other allowlisted prefixes", () => {
+    for (const name of ["private-label.webp", "private-123-cover.webp"]) {
+      expect(resolveStoreApiPath(`/store-api/static/${name}`)).toBe(`/static/${name}`);
+    }
     expect(resolveStoreApiPath("/store-api/static/lunar-base-box.webp")).toBe(
       "/static/lunar-base-box.webp",
     );

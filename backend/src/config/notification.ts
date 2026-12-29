@@ -13,6 +13,12 @@ export function notificationModule(config: SmtpConfig) {
           id: SMTP_NOTIFICATION_PROVIDER_ID,
           options: { ...config, channels: ["email"] },
         },
+        // Declaring SMTP replaces the framework's default providers, including Admin's feed.
+        {
+          resolve: "@medusajs/medusa/notification-local",
+          id: "local",
+          options: { name: "Local Notification Provider", channels: ["feed"] },
+        },
       ],
     },
   } as const;
