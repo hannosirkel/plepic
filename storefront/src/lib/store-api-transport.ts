@@ -88,7 +88,7 @@ const STRIPE_WEBHOOK_PATH = `/hooks/payment/${STRIPE_WEBHOOK_PROVIDER_SEGMENT}`;
  */
 
 /**
- * The one path segment under `/store-api/static/*` that is never product media.
+ * The reserved path segments under `/store-api/static/*` that are never product media.
  *
  * The catalogue-import Job stages `catalogue.tar.gz` on the assets PVC under
  * `subPath: import`, while the media root the backend, the worker and the Job
@@ -112,7 +112,13 @@ const STRIPE_WEBHOOK_PATH = `/hooks/payment/${STRIPE_WEBHOOK_PROVIDER_SEGMENT}`;
  * matched case-insensitively so that the refusal does not depend on the
  * case-sensitivity of whatever filesystem backs the volume.
  */
-const REFUSED_STATIC_SEGMENTS = new Set(["import"]);
+const REFUSED_STATIC_SEGMENTS = new Set(["import", ".private"]);
+
+function isReservedStaticSegment(segment: string): boolean {
+  const name = decodeSegment(segment).toLowerCase();
+  // Also cover files written by the previous Medusa provider during a rollout.
+  return REFUSED_STATIC_SEGMENTS.has(name) || name.startsWith("private-");
+}
 
 /**
  * The origin dot segments are resolved against when this module normalizes a
@@ -231,7 +237,7 @@ export function resolveStoreApiPath(pathname: string): string | null {
   }
   if (
     namespace === "static" &&
-    segments.some((segment) => REFUSED_STATIC_SEGMENTS.has(decodeSegment(segment).toLowerCase()))
+    segments.some(isReservedStaticSegment)
   ) {
     return null;
   }

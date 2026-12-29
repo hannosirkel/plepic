@@ -235,7 +235,7 @@ describe("order confirmation templates", () => {
 });
 
 describe("SMTP notification provider", () => {
-  it("registers the custom provider for the email channel", () => {
+  it("keeps the Admin feed alongside SMTP for email", () => {
     expect(notificationModule(smtpOptions)).toEqual({
       resolve: "@medusajs/medusa/notification",
       options: {
@@ -244,6 +244,11 @@ describe("SMTP notification provider", () => {
             resolve: "./src/notifications",
             id: SMTP_NOTIFICATION_PROVIDER_ID,
             options: { ...smtpOptions, channels: ["email"] },
+          },
+          {
+            resolve: "@medusajs/medusa/notification-local",
+            id: "local",
+            options: { name: "Local Notification Provider", channels: ["feed"] },
           },
         ],
       },
