@@ -115,6 +115,7 @@ describe("the file provider the backend registers", () => {
 
       const legacy = "private-123-456-order-exports.csv";
       await writeFile(join(media, legacy), "old data");
+      await writeFile(join(media, "private-123-cover.webp"), "cover");
       PlepicFileService.validateOptions();
       PlepicFileService.validateOptions();
       expect(await readFile(join(media, ".private", legacy), "utf8")).toBe("old data");
@@ -128,7 +129,7 @@ describe("the file provider the backend registers", () => {
       expect(url).toBe(`/admin/exports/${key}`);
       expect(stream.url).toBe(url);
       expect(await service.getPresignedDownloadUrl({ fileKey: key })).toBe(url);
-      expect(await readdir(media)).toEqual([".private", upload.key]);
+      expect(await readdir(media)).toEqual([".private", upload.key, "private-123-cover.webp"]);
       expect(() => service.getAsBuffer({ fileKey: `.private/${key}` })).toThrow();
 
       const services = {
@@ -157,6 +158,7 @@ describe("the file provider the backend registers", () => {
       if (!address || typeof address === "string") throw new Error("Missing test address");
       const origin = `http://127.0.0.1:${address.port}`;
       expect(await (await fetch(origin + upload.url)).text()).toBe("box");
+      expect(await (await fetch(origin + "/static/private-123-cover.webp")).text()).toBe("cover");
       for (const path of [legacy, key, `.private/${key}`, `%2eprivate/${key}`]) {
         expect((await fetch(`${origin}/static/${path}`)).status).toBe(404);
       }

@@ -320,16 +320,23 @@ it("delivers a fresh order export only through the authenticated Admin download"
   expect(cookie).toBeTruthy();
   const headers = { cookie: String(cookie), "x-forwarded-proto": "https" };
 
-  const start = await json("/admin/orders/export", { method: "POST", headers });
-  expect(start.status).toBe(202);
-  let link = "";
-  await expect.poll(async () => {
+  // The smoke script runs twice against one database. The prior notification
+  // survives even though the previous test deleted its file.
+  async function latestExport() {
     const feed = await json("/admin/notifications?channel=feed&limit=1", { headers });
     expect(feed.status).toBe(200);
     const notifications = sequence(record(feed.body, "feed")["notifications"], "notifications");
     const latest = notifications[0] as { data?: { file?: { url?: string } } } | undefined;
-    link = latest?.data?.file?.url ?? "";
-    return link;
+    return latest?.data?.file?.url ?? "";
+  }
+
+  const previous = await latestExport();
+  const start = await json("/admin/orders/export", { method: "POST", headers });
+  expect(start.status).toBe(202);
+  let link = "";
+  await expect.poll(async () => {
+    link = await latestExport();
+    return link === previous ? "" : link;
   }, { timeout: 30_000, interval: 500 }).toMatch(/^\/admin\/exports\/private-.*-order-exports\.csv$/);
 
   const id = link.split("/").pop();

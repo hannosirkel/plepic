@@ -40,11 +40,11 @@ export class PlepicFileService extends LocalFileService {
     const root = join(process.cwd(), "static");
     if (!existsSync(root)) return;
     for (const entry of readdirSync(root, { withFileTypes: true })) {
-      if (!entry.isFile() || !/^private-\d+-/.test(entry.name)) continue;
+      if (!entry.isFile() || !/^private-\d+-.+\.(?:csv|json)$/i.test(entry.name)) continue;
       mkdirSync(privateDirectory(), { recursive: true, mode: 0o700 });
       const source = join(root, entry.name);
       const target = join(privateDirectory(), entry.name);
-      if (existsSync(source) && existsSync(target)) {
+      if (existsSync(target) && existsSync(source)) {
         throw new Error("Conflicting private files on the assets volume");
       }
       try {

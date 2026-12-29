@@ -1869,13 +1869,30 @@ absolute URL when it leaves the Store seam is refused outright, so a future page
 cannot reintroduce one. Catalogue text is not inspected: a product retitled to
 look like a media path is data, not a bug, and must not take the page down.
 
+A crafted filename cannot escape the assets root. The archive reader accepts
+only regular files and directories, so a symlink, a hard link, a device node and
+a GNU long-name extension are each refused; media filenames must match a strict
+charset, which admits no separator, no `..`, no percent-encoding, no backslash
+and no leading or trailing space; and every write resolves through one function
+that re-checks containment.
+
 ### Admin exports
 
 Admin exports use Medusa's local notification provider on `feed`. SMTP handles
 email. The worker and backend share the assets volume. The file provider stores
 private files under `static/.private`, which Express excludes from static
-delivery. On startup it moves legacy `private-<timestamp>-` files from the
-public root into that directory. The storefront also rejects private paths.
+delivery. On startup it moves legacy `private-<timestamp>-` CSV and JSON files
+from the public root into that directory. The storefront also rejects private
+paths.
+
+For the first rollout, pause Admin exports and imports until both the backend
+and worker have replaced their old pods. After the old writers have stopped,
+repeat the idempotent sweep in the running backend to catch any late files.
+The command uses the compiled provider from the backend working directory.
+
+```bash
+node -e 'require("./src/modules/files").PlepicFileService.validateOptions()'
+```
 
 Admin links use the current origin. A logged-in administrator can download an
 export at `/admin/exports/<id>` only when their own successful feed notification
@@ -1883,13 +1900,6 @@ contains that link. Public uploads use `/static/<id>`. Regenerate failed exports
 and exports with old absolute links. The new provider does not rewrite saved
 notifications. Private files share the assets volume's backup and retention
 policy.
-
-A crafted filename cannot escape the assets root. The archive reader accepts
-only regular files and directories, so a symlink, a hard link, a device node and
-a GNU long-name extension are each refused; media filenames must match a strict
-charset, which admits no separator, no `..`, no percent-encoding, no backslash
-and no leading or trailing space; and every write resolves through one function
-that re-checks containment.
 
 ## Enabling the pre-commit hook
 

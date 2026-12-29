@@ -117,7 +117,7 @@ const REFUSED_STATIC_SEGMENTS = new Set(["import", ".private"]);
 function isReservedStaticSegment(segment: string): boolean {
   const name = decodeSegment(segment).toLowerCase();
   // Also cover files written by the previous Medusa provider during a rollout.
-  return REFUSED_STATIC_SEGMENTS.has(name) || name.startsWith("private-");
+  return REFUSED_STATIC_SEGMENTS.has(name) || /^private-\d+-.+\.(?:csv|json)$/.test(name);
 }
 
 /**
