@@ -323,11 +323,11 @@ it("delivers a fresh order export only through the authenticated Admin download"
   // The smoke script runs twice against one database. The prior notification
   // survives even though the previous test deleted its file.
   async function latestExport() {
-    const feed = await json("/admin/notifications?channel=feed&limit=1", { headers });
+    const feed = await json("/admin/notifications?channel=feed&limit=1&fields=status,data", { headers });
     expect(feed.status).toBe(200);
     const notifications = sequence(record(feed.body, "feed")["notifications"], "notifications");
-    const latest = notifications[0] as { data?: { file?: { url?: string } } } | undefined;
-    return latest?.data?.file?.url ?? "";
+    const latest = notifications[0] as { status?: string; data?: { file?: { url?: string } } } | undefined;
+    return latest?.status === "success" ? latest.data?.file?.url ?? "" : "";
   }
 
   const previous = await latestExport();
