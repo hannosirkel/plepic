@@ -47,7 +47,7 @@ jobs:
     services:
       postgresql:
         # postgres:19.0-bookworm
-        image: postgres:19.0-bookworm@sha256:f8b826440669ad283328d2ac8326682539eddd91867904ad5abf4ec19269d241
+        image: postgres:19.0-bookworm@sha256:4883da92f5782327992f60b6ce96c4f20040c73bad8486cf8c40f9ed4c0b578b
         env:
           POSTGRES_USER: plepic
           POSTGRES_DB: plepic
@@ -61,7 +61,7 @@ jobs:
           --health-retries 20
       redis:
         # redis:8.12.2-trixie
-        image: redis:8.12.2-trixie@sha256:e490f9a6ba3361161b216cfd6f2fc4126c6e41d63b4c3611fb36dd3f14757030
+        image: redis:8.12.2-trixie@sha256:1a83f8503a70bf0197c8a1dbf96a12ade5954714e9170955cc6e9159431b7a71
         ports:
           - 6379:6379
         options: >-
@@ -71,7 +71,7 @@ jobs:
           --health-retries 20
       smtp:
         # axllent/mailpit:v1.35.1
-        image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+        image: axllent/mailpit:v1.35.2@sha256:6193f8a6c9c055a0534a217790bfd6249f03d8ae08c3a12b92f6816c66459b88
         env:
           MP_SMTP_BIND_ADDR: 0.0.0.0:587
           MP_UI_BIND_ADDR: 0.0.0.0:8025
@@ -102,7 +102,7 @@ jobs:
         # actions/setup-node v7.2.0
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
-          node-version: "26.15.0"
+          node-version: "26.15.1"
           # No dependency cache in the workflow that publishes to live.
           package-manager-cache: false
 
